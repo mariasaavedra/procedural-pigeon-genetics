@@ -3,7 +3,6 @@
  * Domain types live in types/genetics.ts.
  */
 import type {
-  AutosomalGene,
   AutosomalGenes,
   Binary,
   Color,
@@ -17,16 +16,12 @@ import type {
   ZChromosome,
 } from '../../types/genetics';
 
-export const AUTOSOMAL_GENES: readonly AutosomalGene[] = [
-  'pattern',
-  'spread',
-  'red',
-  'crest',
-  'slipper',
-  'grouse',
-  'piebald',
-  'eye',
-  'albino',
+/** How the editor groups genes. Every gene appears exactly once. */
+export const GENE_GROUPS: readonly { title: string; genes: readonly Gene[] }[] = [
+  { title: 'Color', genes: ['color', 'dilute', 'red', 'spread'] },
+  { title: 'Pattern', genes: ['pattern'] },
+  { title: 'Feathers', genes: ['crest', 'slipper', 'grouse'] },
+  { title: 'White & eyes', genes: ['piebald', 'albino', 'eye'] },
 ];
 
 /** Display names for each allele, indexed by allele value. */
@@ -43,6 +38,26 @@ export const ALLELES = {
   eye: ['Orange', 'Pearl'],
   albino: ['Not albino', 'Albino'],
 } as const;
+
+/** Compact allele names for the editor. "–" is the wild-type allele of a two-allele gene. */
+export const SHORT_ALLELES: Record<Gene, readonly string[]> = {
+  color: ALLELES.color,
+  dilute: ['–', 'Dilute'],
+  pattern: ALLELES.pattern,
+  spread: ['–', 'Spread'],
+  red: ['–', 'Red'],
+  crest: ['–', 'Crest'],
+  slipper: ['–', 'Slipper'],
+  grouse: ['–', 'Grouse'],
+  piebald: ['None', 'Bib', 'Helmet', 'Whiteneck', 'Baldhead', 'Rec. white'],
+  eye: ALLELES.eye,
+  albino: ['–', 'Albino'],
+};
+
+/** Genes with exactly two alleles; the editor shows them as toggle chips. */
+export function isTwoAlleleGene(gene: Gene): boolean {
+  return ALLELES[gene].length === 2;
+}
 
 export const GENE_LABELS: Record<Gene, string> = {
   color: 'Major color',

@@ -269,38 +269,125 @@ button:disabled {
 /* ---------- Side panel and genotype editor ---------- */
 
 .actions {
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .actions .primary {
   flex: 1;
 }
 
-.sex {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.genotype-editor {
+  margin-bottom: 12px;
 }
 
+.editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.editor-header h2 {
+  margin: 0;
+}
+
+/* Segmented control (sex). */
+.segmented {
+  display: inline-flex;
+}
+
+.segmented button {
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: var(--font-size-small);
+  border-radius: 0;
+}
+
+.segmented button:first-child {
+  border-radius: 5px 0 0 5px;
+}
+
+.segmented button:last-child {
+  border-radius: 0 5px 5px 0;
+  margin-left: -1px;
+}
+
+.segmented button[aria-pressed='true'],
+.allele-chip[aria-pressed='true'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
+}
+
+/* Collapsible gene groups. */
+.gene-group {
+  border-top: 1px solid var(--color-border);
+  padding-bottom: 4px;
+}
+
+.gene-group > summary,
+.gene-notes > summary {
+  cursor: pointer;
+  padding: 7px 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.gene-notes {
+  border-top: 1px solid var(--color-border);
+}
+
+/* One gene: label, then a control per allele copy. */
 .gene {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1.2fr) 1fr 1fr;
+  gap: 4px;
   align-items: center;
-  border-top: 1px solid #dadbd1;
-  padding: 7px 0;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.gene:nth-of-type(even) {
+  background: rgba(0, 0, 0, 0.03);
 }
 
 .gene-label {
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-size-small);
   font-weight: 600;
+  min-width: 0;
 }
 
-.gene select {
+.gene select,
+.allele-chip {
   width: 100%;
   min-width: 0;
+  min-height: 28px;
+  padding: 3px 6px;
   font-size: var(--font-size-small);
-  padding: 6px;
+}
+
+.allele-chip {
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Marks sex-linked (Z chromosome) genes. */
+.z-badge {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--color-control-border);
+  color: var(--color-muted);
 }
 
 /* Placeholder for the W chromosome's missing allele. */

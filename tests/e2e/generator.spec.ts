@@ -5,7 +5,7 @@ test('loads model, changes alleles and reproduces a seed', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Blue bar' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save PNG' })).toBeEnabled();
 
-  await page.getByLabel('Spread allele 1').selectOption('1');
+  await page.getByRole('button', { name: 'Spread allele 1' }).click();
   await expect(page.getByRole('heading', { name: 'Black', exact: true })).toBeVisible();
 
   await page.getByLabel('Seed', { exact: true }).fill('42');
