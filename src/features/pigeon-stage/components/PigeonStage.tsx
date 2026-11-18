@@ -10,10 +10,12 @@ import { CAMERA_VIEWS, DEFAULT_CAMERA } from '../../../utils/rendering/renderer'
 interface PigeonStageProps {
   phenotype: Phenotype;
   subtitle: string;
+  /** Show a new random pigeon. The button only appears on narrow screens. */
+  onShuffle: () => void;
 }
 
 /** Interactive 3D preview of the pigeon with view controls. */
-export function PigeonStage({ phenotype, subtitle }: PigeonStageProps) {
+export function PigeonStage({ phenotype, subtitle, onShuffle }: PigeonStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cameraRef = useRef({ ...DEFAULT_CAMERA });
   const { status, retry, redraw } = usePigeonRenderer(canvasRef, cameraRef, phenotype);
@@ -34,8 +36,11 @@ export function PigeonStage({ phenotype, subtitle }: PigeonStageProps) {
     <section className="stage" aria-label="Pigeon preview">
       <div className="stage-top">
         <span>COLLECTIBLE SPECIMEN</span>
-        <span>DRAG TO ROTATE</span>
+        <span className="stage-hint">DRAG TO ROTATE</span>
       </div>
+      <Button variant="dark" size="sm" className="stage-shuffle" onClick={onShuffle}>
+        Shuffle ↻
+      </Button>
       <canvas ref={canvasRef} aria-label="Interactive 3D pigeon" tabIndex={0} {...handlers} />
       <StageStatus status={status} onRetry={retry} />
       <div className="stage-bottom">
@@ -45,7 +50,7 @@ export function PigeonStage({ phenotype, subtitle }: PigeonStageProps) {
         </div>
         <div className="toolbar">
           <Toggle
-            variant="outline"
+            variant="dark"
             size="sm"
             disabled={!isReady}
             pressed={autoRotating}
@@ -54,7 +59,7 @@ export function PigeonStage({ phenotype, subtitle }: PigeonStageProps) {
             {autoRotating ? 'Pause' : 'Auto rotate'}
           </Toggle>
           <Button
-            variant="outline"
+            variant="dark"
             size="sm"
             disabled={!isReady}
             onClick={() => showView(CAMERA_VIEWS.front)}
@@ -62,17 +67,17 @@ export function PigeonStage({ phenotype, subtitle }: PigeonStageProps) {
             Front
           </Button>
           <Button
-            variant="outline"
+            variant="dark"
             size="sm"
             disabled={!isReady}
             onClick={() => showView(CAMERA_VIEWS.side)}
           >
             Side
           </Button>
-          <Button variant="outline" size="sm" disabled={!isReady} onClick={() => showView()}>
+          <Button variant="dark" size="sm" disabled={!isReady} onClick={() => showView()}>
             Reset view
           </Button>
-          <Button variant="outline" size="sm" disabled={!isReady} onClick={savePng}>
+          <Button variant="dark" size="sm" disabled={!isReady} onClick={savePng}>
             Save PNG
           </Button>
         </div>
@@ -88,7 +93,7 @@ function StageStatus({ status, onRetry }: { status: ModelStatus; onRetry: () => 
       {status === 'error' && (
         <>
           <span>Model unavailable. </span>
-          <Button variant="outline" size="sm" onClick={onRetry}>
+          <Button variant="dark" size="sm" onClick={onRetry}>
             Retry
           </Button>
         </>

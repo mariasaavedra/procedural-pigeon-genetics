@@ -4,12 +4,13 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 const toggleVariants = cva(
-  'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all hover:bg-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:iridescent data-[state=on]:shadow-xs',
+  'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap text-sm font-normal transition-all hover:bg-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:iridescent data-[state=on]:shadow-xs',
   {
     variants: {
       variant: {
         default: 'bg-transparent',
         outline: 'border border-input bg-card shadow-xs backdrop-blur-sm',
+        dark: 'border border-transparent bg-foreground text-white shadow-xs hover:bg-foreground/85 data-[state=on]:ring-2 data-[state=on]:ring-ring',
       },
       size: {
         default: 'h-9 px-3',

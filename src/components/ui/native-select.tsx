@@ -8,7 +8,7 @@ function NativeSelect({ className, ...props }: ComponentProps<'select'>) {
     <div className="relative min-w-0">
       <select
         className={cn(
-          'h-8 w-full min-w-0 cursor-pointer appearance-none rounded-md border border-input bg-card py-1 pr-7 pl-2.5 text-xs font-medium shadow-xs backdrop-blur-sm transition-[color,box-shadow] hover:bg-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50',
+          'h-8 w-full min-w-0 cursor-pointer appearance-none border border-input bg-card py-1 pr-7 pl-2.5 text-xs font-normal shadow-xs backdrop-blur-sm transition-[color,box-shadow] hover:bg-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
         {...props}

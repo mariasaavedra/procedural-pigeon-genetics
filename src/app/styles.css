@@ -17,7 +17,7 @@
   --app-control-hover: rgb(255 255 255 / 0.48);
   --app-accent: #344b3b;
   --font-size-small: 12px;
-  --radius: 0.625rem;
+  --radius: 0;
 
   /*
    * Iridescence: the green-to-magenta sheen of a pigeon's neck, passing through
@@ -59,7 +59,7 @@
 @theme inline {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -96,7 +96,7 @@
 
   h2 {
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: -0.01em;
     margin: 0 0 12px;
   }
@@ -139,7 +139,7 @@
 
   .wordmark {
     font-size: 22px;
-    font-weight: 650;
+    font-weight: 500;
     letter-spacing: -0.04em;
     text-decoration: none;
     color: inherit;
@@ -184,7 +184,7 @@
     position: relative;
     background: var(--app-stage);
     border: 1px solid var(--app-border);
-    border-radius: 14px;
+    border-radius: 0;
     overflow: hidden;
   }
 
@@ -213,6 +213,14 @@
     color: var(--app-muted);
   }
 
+  /* Mobile only: the side panel (with its Random button) sits far below the viewer. */
+  .stage .stage-shuffle {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 14px;
+  }
+
   .stage-status {
     position: absolute;
     top: 64px;
@@ -238,7 +246,7 @@
   .stage-bottom h1 {
     margin: 0;
     font-size: 26px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.15;
     letter-spacing: -0.03em;
   }
@@ -258,24 +266,56 @@
   }
 
   .traits span {
-    border: 1px solid var(--app-control-border);
-    border-radius: 999px;
+    border-radius: 0;
     padding: 2px 10px;
     font-size: var(--font-size-small);
-    font-weight: 500;
-    background: var(--app-control-background);
-    backdrop-filter: blur(6px);
+    font-weight: 400;
+    border: 1px solid var(--app-text);
+    background: transparent;
+    color: var(--app-text);
   }
 
-  .seed {
-    margin-top: 16px;
+  .generate {
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .generate .seed {
+    margin-top: 10px;
+    flex-wrap: nowrap;
+  }
+
+  .references-heading {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--app-muted);
+    margin: 0 0 6px;
+  }
+
+  .references {
+    margin: 0 0 12px;
+    padding-left: 18px;
+  }
+
+  .references-section {
+    margin-top: 18px;
+    font-size: var(--font-size-small);
+    color: var(--app-muted);
+  }
+
+  .references li {
+    margin: 2px 0;
+  }
+
+  .references a {
+    color: inherit;
+    text-decoration: underline;
   }
 
   /* ---------- Side panel and genotype editor ---------- */
-
-  .actions {
-    margin-bottom: 14px;
-  }
 
   .genotype-editor {
     margin-bottom: 12px;
@@ -305,7 +345,7 @@
     cursor: pointer;
     padding: 7px 0 5px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 1px;
     text-transform: uppercase;
     color: var(--app-muted);
@@ -318,7 +358,7 @@
     gap: 4px;
     align-items: center;
     padding: 2px 4px;
-    border-radius: 4px;
+    border-radius: 0;
   }
 
   .gene:nth-of-type(even) {
@@ -330,19 +370,19 @@
     align-items: center;
     gap: 5px;
     font-size: var(--font-size-small);
-    font-weight: 600;
+    font-weight: 500;
     min-width: 0;
   }
 
   /* Marks sex-linked (Z chromosome) genes. */
   .z-badge {
     font-size: 9px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1;
     padding: 2px 4px;
-    border-radius: 3px;
-    border: 1px solid var(--app-control-border);
-    color: var(--app-muted);
+    border-radius: 0;
+    background: var(--app-text);
+    color: white;
   }
 
   /* Placeholder for the W chromosome's missing allele. */
@@ -362,13 +402,13 @@
 
   .breeding summary {
     cursor: pointer;
-    font-weight: 650;
+    font-weight: 500;
   }
 
   .breeding :is(button, input, select) {
     border: 1px solid var(--app-control-border);
     background: var(--app-control-background);
-    border-radius: 5px;
+    border-radius: 0;
     padding: 8px 11px;
     min-height: 39px;
     font-size: var(--font-size-small);
@@ -384,7 +424,7 @@
     background: var(--app-accent);
     color: white;
     border-color: var(--app-accent);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .parents {
@@ -396,7 +436,7 @@
 
   .parent {
     border: 1px solid var(--app-border);
-    border-radius: 6px;
+    border-radius: 0;
     padding: 12px;
     display: flex;
     align-items: center;
@@ -435,6 +475,14 @@
 
     .stage canvas {
       height: 360px;
+    }
+
+    .stage .stage-shuffle {
+      display: inline-flex;
+    }
+
+    .stage-hint {
+      display: none;
     }
 
     .stage-bottom h1 {

@@ -9,7 +9,7 @@ test('loads model, changes alleles and reproduces a seed', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Black', exact: true })).toBeVisible();
 
   await page.getByLabel('Seed', { exact: true }).fill('42');
-  await page.getByRole('button', { name: 'Generate', exact: true }).click();
+  await page.getByRole('button', { name: 'Load seed', exact: true }).click();
   const name = await page.locator('h1').innerText();
   await expect(page).toHaveURL(/[?&]seed=42\b/);
 
@@ -30,7 +30,7 @@ test('loads model, changes alleles and reproduces a seed', async ({ page }) => {
 test('opens the specimen from the seed in the URL', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Seed', { exact: true }).fill('42');
-  await page.getByRole('button', { name: 'Generate', exact: true }).click();
+  await page.getByRole('button', { name: 'Load seed', exact: true }).click();
   const name = await page.locator('h1').innerText();
 
   await page.goto('/?seed=42');

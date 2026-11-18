@@ -10,7 +10,7 @@ interface SeedFormProps {
   onGenerate: (seed: number) => void;
 }
 
-/** Reproduce a specimen from a numeric seed. */
+/** Recreate a specific pigeon from its seed number. */
 export function SeedForm({ seed, seedMatches, onSeedChange, onGenerate }: SeedFormProps) {
   const valid = isValidSeed(seed);
 
@@ -28,19 +28,20 @@ export function SeedForm({ seed, seedMatches, onSeedChange, onGenerate }: SeedFo
         </label>
         <Input
           id="seed"
-          className="w-40 font-mono tabular-nums"
+          className="min-w-0 flex-1 font-mono tabular-nums"
           inputMode="numeric"
+          placeholder="e.g. 42"
           value={seed}
           onChange={(event) => onSeedChange(event.target.value)}
         />
         <Button variant="outline" disabled={!valid} type="submit">
-          Generate
+          Load seed
         </Button>
       </form>
       <Note>
         {seedMatches
-          ? 'Current specimen matches this seed.'
-          : 'Generate from a seed to reproduce a specimen.'}
+          ? 'This pigeon matches the seed, so the page link reproduces it.'
+          : 'Each seed makes the same pigeon every time. Editing genes or choosing wild type clears the match.'}
       </Note>
     </>
   );
