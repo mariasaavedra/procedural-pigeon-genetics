@@ -130,6 +130,12 @@ button:hover:not(:disabled) {
   background: var(--color-control-hover);
 }
 
+/* Toggle buttons (Wild type, Auto rotate) while switched on. */
+button[aria-pressed='true'] {
+  background: var(--color-control-hover);
+  border-color: var(--color-accent);
+}
+
 button:disabled {
   opacity: 0.45;
   cursor: not-allowed;

@@ -5,12 +5,20 @@ import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
 import { useSpecimen } from '../features/specimen/hooks/useSpecimen';
 import { downloadGenotype } from '../utils/download';
-import { wildType } from '../utils/genetics/model';
 import { freshSeed } from '../utils/genetics/random';
 
 export default function App() {
-  const { genotype, phenotype, seed, seedMatches, select, generateFromSeed, setSeed } =
-    useSpecimen();
+  const {
+    genotype,
+    phenotype,
+    seed,
+    seedMatches,
+    isWildType,
+    select,
+    generateFromSeed,
+    setSeed,
+    toggleWildType,
+  } = useSpecimen();
 
   const exportGenotype = () =>
     downloadGenotype({ seed: seedMatches ? Number(seed) : null, genotype, phenotype });
@@ -33,7 +41,9 @@ export default function App() {
             <button className="primary" onClick={() => generateFromSeed(freshSeed())}>
               Generate pigeon ↻
             </button>
-            <button onClick={() => select(wildType(genotype.sex))}>Wild type</button>
+            <button aria-pressed={isWildType} onClick={toggleWildType}>
+              Wild type
+            </button>
           </div>
           <GenotypeEditor value={genotype} onChange={select} />
           <button onClick={exportGenotype}>Export genotype JSON</button>

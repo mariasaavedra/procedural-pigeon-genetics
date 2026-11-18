@@ -123,9 +123,17 @@ describe('genetics', () => {
     expect([randomGenotype(seededRandom(42)), cross(sire, dam, random)]).toMatchInlineSnapshot(`
       [
         {
+          "albino": [
+            0,
+            0,
+          ],
           "crest": [
             0,
             0,
+          ],
+          "eye": [
+            0,
+            1,
           ],
           "grouse": [
             0,
@@ -160,25 +168,33 @@ describe('genetics', () => {
           ],
         },
         {
+          "albino": [
+            0,
+            0,
+          ],
           "crest": [
+            0,
             1,
+          ],
+          "eye": [
             1,
+            0,
           ],
           "grouse": [
             1,
             0,
           ],
           "pattern": [
-            2,
             1,
+            0,
           ],
           "piebald": [
             0,
             0,
           ],
           "red": [
-            0,
-            0,
+            1,
+            1,
           ],
           "sex": "ZZ",
           "slipper": [
@@ -187,12 +203,12 @@ describe('genetics', () => {
           ],
           "spread": [
             0,
-            0,
+            1,
           ],
           "z": [
             {
               "color": 2,
-              "dilute": 0,
+              "dilute": 1,
             },
             {
               "color": 0,
