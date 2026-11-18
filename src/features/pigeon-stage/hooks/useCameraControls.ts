@@ -53,10 +53,15 @@ export function useCameraControls(
 
   const toggleAutoRotate = useCallback(() => setAutoRotating((value) => !value), []);
 
-  const resetView = useCallback(() => {
-    cameraRef.current = { ...DEFAULT_CAMERA };
-    redraw();
-  }, [cameraRef, redraw]);
+  /** Jumps to a fixed orientation (default if omitted) and stops auto-rotate so it holds. */
+  const showView = useCallback(
+    (view: Camera = DEFAULT_CAMERA) => {
+      setAutoRotating(false);
+      cameraRef.current = { ...view };
+      redraw();
+    },
+    [cameraRef, redraw],
+  );
 
   const onKeyDown = (event: KeyboardEvent) => {
     const camera = cameraRef.current;
@@ -102,7 +107,7 @@ export function useCameraControls(
   return {
     autoRotating,
     toggleAutoRotate,
-    resetView,
+    showView,
     /** Spread onto the canvas element. */
     handlers: {
       onKeyDown,

@@ -1,4 +1,3 @@
-import { BreedingPanel } from '../features/breeding/components/BreedingPanel';
 import { GenotypeEditor } from '../features/genotype-editor/components/GenotypeEditor';
 import { SeedForm } from '../features/specimen/components/SeedForm';
 import { SpecimenPreview } from '../features/specimen/components/SpecimenPreview';
@@ -39,8 +38,8 @@ export default function App() {
           <GenotypeEditor value={genotype} onChange={select} />
           <button onClick={exportGenotype}>Export genotype JSON</button>
         </aside>
-
-        <BreedingPanel current={genotype} onSelect={select} />
+        {/* Breeding laboratory is hidden for now. To restore it, render:
+            <BreedingPanel current={genotype} onSelect={select} /> */}
       </main>
       <SiteFooter />
     </>

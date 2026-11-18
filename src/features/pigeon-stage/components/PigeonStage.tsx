@@ -3,7 +3,7 @@ import { useCameraControls } from '../hooks/useCameraControls';
 import { usePigeonRenderer, type ModelStatus } from '../hooks/usePigeonRenderer';
 import { downloadBlob } from '../../../utils/download';
 import type { Phenotype } from '../../../types/genetics';
-import { DEFAULT_CAMERA } from '../../../utils/rendering/renderer';
+import { CAMERA_VIEWS, DEFAULT_CAMERA } from '../../../utils/rendering/renderer';
 
 interface PigeonStageProps {
   phenotype: Phenotype;
@@ -16,7 +16,7 @@ export function PigeonStage({ phenotype, subtitle }: PigeonStageProps) {
   const cameraRef = useRef({ ...DEFAULT_CAMERA });
   const { status, retry, redraw } = usePigeonRenderer(canvasRef, cameraRef, phenotype);
   const isReady = status === 'ready';
-  const { autoRotating, toggleAutoRotate, resetView, handlers } = useCameraControls(
+  const { autoRotating, toggleAutoRotate, showView, handlers } = useCameraControls(
     cameraRef,
     redraw,
     isReady,
@@ -45,7 +45,13 @@ export function PigeonStage({ phenotype, subtitle }: PigeonStageProps) {
           <button disabled={!isReady} aria-pressed={autoRotating} onClick={toggleAutoRotate}>
             {autoRotating ? 'Pause' : 'Auto rotate'}
           </button>
-          <button disabled={!isReady} onClick={resetView}>
+          <button disabled={!isReady} onClick={() => showView(CAMERA_VIEWS.front)}>
+            Front
+          </button>
+          <button disabled={!isReady} onClick={() => showView(CAMERA_VIEWS.side)}>
+            Side
+          </button>
+          <button disabled={!isReady} onClick={() => showView()}>
             Reset view
           </button>
           <button disabled={!isReady} onClick={savePng}>

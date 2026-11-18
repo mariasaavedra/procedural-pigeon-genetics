@@ -16,7 +16,14 @@ export interface Camera {
   pitch: number;
 }
 
+/** Three-quarter view from slightly above. */
 export const DEFAULT_CAMERA: Camera = { yaw: 1.05, pitch: 0.1 };
+
+/** Preset orientations. The model faces +z, so yaw 0 looks at the beak head-on. */
+export const CAMERA_VIEWS = {
+  front: { yaw: 0, pitch: 0 },
+  side: { yaw: Math.PI / 2, pitch: 0 },
+} as const satisfies Record<string, Camera>;
 
 const BACKGROUND = '#e8e9e0';
 const MAX_PIXEL_RATIO = 2;

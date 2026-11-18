@@ -16,6 +16,20 @@ describe('genetics', () => {
     expect(resolvePhenotype(changeSex(genotype, 'ZW')).dilute).toBe(true);
   });
 
+  it('uses Utah names for dilute colors', () => {
+    const female = (color: number, spread = 0) => {
+      let genotype = changeAllele(wildType('ZW'), 'color', 0, color);
+      genotype = changeAllele(genotype, 'dilute', 0, 1);
+      return resolvePhenotype(changeAllele(genotype, 'spread', 0, spread)).name;
+    };
+    expect([female(0), female(1), female(2)]).toEqual(['Khaki bar', 'Dun bar', 'Yellow bar']);
+    expect([female(0, 1), female(1, 1), female(2, 1)]).toEqual([
+      'Spread khaki',
+      'Dun',
+      'Spread yellow',
+    ]);
+  });
+
   it('masks pattern without deleting genotype', () => {
     let genotype = changeAllele(wildType(), 'pattern', 0, 3);
     genotype = changeAllele(genotype, 'spread', 0, 1);

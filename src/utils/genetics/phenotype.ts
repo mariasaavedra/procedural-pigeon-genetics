@@ -1,11 +1,15 @@
 import type { Color, Genotype, Pattern, Phenotype, SlipperDose } from '../../types/genetics';
 import { ALLELES } from './model';
 
-/** Names for dilute birds without spread, indexed by {@link Color}. */
-const DILUTE_COLOR_NAMES = ['Khaki', 'Dilute blue', 'Dilute ash-red'] as const;
-/** Names for spread birds, indexed by {@link Color}. Spread blue is traditionally called "black". */
+// All name tables are indexed by major color: brown, blue, ash-red.
+// Names follow the University of Utah pigeon genetics pages.
+
+/** Dilute brown is "khaki", dilute blue is "dun", dilute ash-red is "yellow". */
+const DILUTE_COLOR_NAMES = ['Khaki', 'Dun', 'Yellow'] as const;
+/** Spread blue is traditionally called "black". */
 const SPREAD_COLOR_NAMES = ['Spread brown', 'Black', 'Spread ash-red'] as const;
-const DILUTE_SPREAD_COLOR_NAMES = ['Khaki', 'Dun', 'Dilute spread ash-red'] as const;
+/** Dilute spread blue (dilute black) is "dun". */
+const DILUTE_SPREAD_COLOR_NAMES = ['Spread khaki', 'Dun', 'Spread yellow'] as const;
 
 function describeFeet(slipper: SlipperDose, grouse: boolean): string {
   // Slipper and grouse together produce the extreme form called "muff".
