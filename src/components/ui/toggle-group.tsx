@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 function ToggleGroup({ className, ...props }: ComponentProps<typeof ToggleGroupPrimitive.Root>) {
   return (
     <ToggleGroupPrimitive.Root
-      className={cn('inline-flex items-center rounded-md', className)}
+      className={cn('inline-flex items-center rounded-md shadow-xs', className)}
       {...props}
     />
   );
@@ -24,7 +24,7 @@ function ToggleGroupItem({
     <ToggleGroupPrimitive.Item
       className={cn(
         toggleVariants({ variant, size }),
-        'rounded-none first:rounded-l-md last:rounded-r-md [&:not(:first-child)]:-ml-px',
+        'rounded-none shadow-none first:rounded-l-md last:rounded-r-md focus-visible:z-10 [&:not(:first-child)]:-ml-px',
         className,
       )}
       {...props}

@@ -28,7 +28,7 @@ export function SeedForm({ seed, seedMatches, onSeedChange, onGenerate }: SeedFo
         </label>
         <Input
           id="seed"
-          className="w-40"
+          className="w-40 font-mono tabular-nums"
           inputMode="numeric"
           value={seed}
           onChange={(event) => onSeedChange(event.target.value)}
