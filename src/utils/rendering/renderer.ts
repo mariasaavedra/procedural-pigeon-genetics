@@ -8,7 +8,12 @@ import { Material } from './materials';
 import type { Triangle } from './mesh';
 import { ornaments } from './ornaments';
 import { isWing, pigment } from './palette';
-import { applyRisoOverlay, drawGroundShadow, type ScreenBounds } from './risoFinish';
+import {
+  applyRisoOverlay,
+  drawBirdWithShadow,
+  drawGroundShadow,
+  type ScreenBounds,
+} from './risoFinish';
 import { add, centroid, scale, type Vec3 } from './vector';
 
 export interface Camera {
@@ -27,7 +32,8 @@ export const CAMERA_VIEWS = {
   side: { yaw: Math.PI / 2, pitch: 0 },
 } as const satisfies Record<string, Camera>;
 
-const BACKGROUND = '#e8e9e0';
+/** Mid-tone warm grey, so white, pale and dark birds all stand out. Keep in sync with --color-stage. */
+const BACKGROUND = '#cfcbc0';
 const MAX_PIXEL_RATIO = 2;
 /** Shifts the model so its visual center sits at the canvas center. */
 const MODEL_OFFSET: Vec3 = [0, -0.165, 0.04];
@@ -171,7 +177,7 @@ export class PigeonRenderer {
     this.context.fillStyle = BACKGROUND;
     this.context.fillRect(0, 0, width, height);
     drawGroundShadow(this.context, { x: shadowX, y: shadowY, pixelsPerUnit });
-    this.context.drawImage(this.birdLayer, 0, 0);
+    drawBirdWithShadow(this.context, this.birdLayer, pixelsPerUnit);
     applyRisoOverlay(this.context, this.birdLayer, this.overlayLayer, bounds);
   }
 

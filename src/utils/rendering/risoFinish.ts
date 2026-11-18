@@ -26,7 +26,13 @@ const GRAIN_ALPHA = 0.55;
 /** Ground shadow radius in model units, and its vertical squash. */
 const SHADOW_RADIUS = 0.11;
 const SHADOW_SQUASH = 0.26;
-const SHADOW_ALPHA = 0.16;
+const SHADOW_ALPHA = 0.03;
+
+/** Soft drop shadow around the bird's silhouette, in model units (scaled to pixels). */
+const DROP_SHADOW_COLOR = 'rgba(48, 42, 34, 0.2)';
+const DROP_SHADOW_BLUR = 0.0;
+const DROP_SHADOW_OFFSET_X = 0.0025;
+const DROP_SHADOW_OFFSET_Y = 0.0025;
 
 export interface ScreenBounds {
   minX: number;
@@ -78,6 +84,21 @@ export function drawGroundShadow(context: CanvasRenderingContext2D, shadow: Grou
   context.fillStyle = gradient;
   context.fillRect(-radius, -radius, radius * 2, radius * 2);
   context.restore();
+}
+
+/** Draws the bird layer onto `target` with a soft drop shadow that lifts it off the background. */
+export function drawBirdWithShadow(
+  target: CanvasRenderingContext2D,
+  birdLayer: HTMLCanvasElement,
+  pixelsPerUnit: number,
+) {
+  target.save();
+  target.shadowColor = DROP_SHADOW_COLOR;
+  target.shadowBlur = DROP_SHADOW_BLUR * pixelsPerUnit;
+  target.shadowOffsetX = DROP_SHADOW_OFFSET_X * pixelsPerUnit;
+  target.shadowOffsetY = DROP_SHADOW_OFFSET_Y * pixelsPerUnit;
+  target.drawImage(birdLayer, 0, 0);
+  target.restore();
 }
 
 /**

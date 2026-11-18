@@ -12,7 +12,9 @@
   --color-accent-hover: #48634e;
   --color-brand: #778a71;
   /* Keep in sync with BACKGROUND in utils/rendering/renderer.ts. */
-  --color-stage: #e8e9e0;
+  --color-stage: #cfcbc0;
+  /* Text on the stage, darker than --color-muted for contrast on the mid-tone stage. */
+  --color-stage-text: #4a5147;
   --font-size-small: 12px;
 
   font-family:
@@ -175,7 +177,7 @@ button:disabled {
 .stage {
   position: relative;
   background: var(--color-stage);
-  border: 1px solid #d9dbd0;
+  border: 1px solid #bfbbb0;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -202,7 +204,7 @@ button:disabled {
   pointer-events: none;
   font-size: 11px;
   letter-spacing: 0.06em;
-  color: #596357;
+  color: var(--color-stage-text);
 }
 
 .stage-status {
@@ -236,7 +238,7 @@ button:disabled {
 
 .stage-bottom p {
   margin: 5px 0 0;
-  color: var(--color-muted);
+  color: var(--color-stage-text);
 }
 
 /* ---------- Specimen: traits and seed ---------- */
