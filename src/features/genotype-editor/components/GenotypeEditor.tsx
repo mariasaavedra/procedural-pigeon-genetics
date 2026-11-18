@@ -38,6 +38,10 @@ export function GenotypeEditor({ value, onChange }: GenotypeEditorProps) {
         Piebald alleles follow Maclary et al. 2023 (EDNRB2). Recessive white needs two copies; other
         piebald alleles are treated as dominant and combine — an app assumption.
       </Note>
+      <Note>
+        Eyes: orange is dominant to pearl. Albino masks bull eyes, which mask pearl and orange.
+        Albino is modeled as recessive — an app assumption.
+      </Note>
     </section>
   );
 }

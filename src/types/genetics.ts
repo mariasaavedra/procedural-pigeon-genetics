@@ -48,6 +48,10 @@ export interface AutosomalGenes {
   readonly slipper: Pair<Binary>;
   readonly grouse: Pair<Binary>;
   readonly piebald: Pair<PiebaldAllele>;
+  /** Iris: 0 = orange (wild type), 1 = pearl. Orange is dominant to pearl. */
+  readonly eye: Pair<Binary>;
+  /** 0 = not albino, 1 = albino (recessive; an app assumption). */
+  readonly albino: Pair<Binary>;
 }
 
 interface MaleSexChromosomes {
@@ -67,6 +71,13 @@ export type AutosomalGene = keyof AutosomalGenes;
 export type SexLinkedGene = keyof ZChromosome;
 export type Gene = AutosomalGene | SexLinkedGene;
 
+/**
+ * Visible eye color. Albino is epistatic to bull, which is epistatic to pearl and orange.
+ * - orange: orange pigment (wild type); pearl: shiny white pigment;
+ * - bull: transparent iris, dark from the back of the eye; albino: no pigment, pink from blood vessels.
+ */
+export type EyeColor = 'orange' | 'pearl' | 'bull' | 'albino';
+
 /** Number of 'slipper' alleles. Slipper is incompletely dominant, so each dose looks different. */
 export type SlipperDose = 0 | 1 | 2;
 
@@ -80,10 +91,10 @@ export interface Phenotype {
   crest: boolean;
   slipper: SlipperDose;
   grouse: boolean;
-  /** Regions painted white by piebald alleles. All regions for recessive white. */
+  /** Regions painted white. All regions for recessive white and albino. */
   whiteRegions: readonly BodyRegion[];
-  /** Recessive white birds have dark "bull" eyes. */
-  bullEyes: boolean;
+  eyeColor: EyeColor;
+  albino: boolean;
   /** Display name of the expressed piebald pattern, or null when the bird is solid. */
   piebald: string | null;
   feet: string;

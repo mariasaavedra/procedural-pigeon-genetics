@@ -30,6 +30,31 @@ describe('genetics', () => {
     ]);
   });
 
+  describe('eye color', () => {
+    const set = (
+      gene: 'eye' | 'albino' | 'piebald',
+      first: number,
+      second: number,
+      from = wildType(),
+    ) => changeAllele(changeAllele(from, gene, 0, first), gene, 1, second);
+
+    it('is orange unless both alleles are pearl', () => {
+      expect(resolvePhenotype(set('eye', 1, 0)).eyeColor).toBe('orange');
+      expect(resolvePhenotype(set('eye', 1, 1)).eyeColor).toBe('pearl');
+    });
+
+    it('gives recessive white birds bull eyes over pearl', () => {
+      expect(resolvePhenotype(set('piebald', 5, 5, set('eye', 1, 1))).eyeColor).toBe('bull');
+    });
+
+    it('makes albino epistatic to everything', () => {
+      const albino = resolvePhenotype(set('albino', 1, 1, set('piebald', 5, 5)));
+      expect(albino).toMatchObject({ name: 'Albino', eyeColor: 'albino', albino: true });
+      expect(albino.whiteRegions).toHaveLength(9);
+      expect(resolvePhenotype(set('albino', 1, 0)).albino).toBe(false);
+    });
+  });
+
   describe('piebald', () => {
     const withPiebald = (first: number, second: number, genotype = wildType()) =>
       resolvePhenotype(
@@ -39,16 +64,20 @@ describe('genetics', () => {
     it('makes two recessive white copies entirely white with bull eyes', () => {
       const dilute = changeAllele(changeAllele(wildType(), 'dilute', 0, 1), 'dilute', 1, 1);
       const phenotype = withPiebald(5, 5, dilute);
-      expect(phenotype).toMatchObject({ name: 'Recessive white', bullEyes: true });
+      expect(phenotype).toMatchObject({ name: 'Recessive white', eyeColor: 'bull' });
       expect(phenotype.whiteRegions).toHaveLength(9);
     });
 
     it('hides a single recessive white copy', () => {
-      expect(withPiebald(5, 0)).toMatchObject({ whiteRegions: [], piebald: null, bullEyes: false });
+      expect(withPiebald(5, 0)).toMatchObject({
+        whiteRegions: [],
+        piebald: null,
+        eyeColor: 'orange',
+      });
     });
 
     it('shows the other piebald allele over one recessive white copy', () => {
-      expect(withPiebald(2, 5)).toMatchObject({ piebald: 'Helmet', bullEyes: false });
+      expect(withPiebald(2, 5)).toMatchObject({ piebald: 'Helmet', eyeColor: 'orange' });
       expect(withPiebald(2, 5).whiteRegions).not.toContain('head');
     });
 
@@ -106,6 +135,10 @@ describe('genetics', () => {
             1,
             3,
           ],
+          "piebald": [
+            0,
+            0,
+          ],
           "red": [
             0,
             1,
@@ -128,38 +161,42 @@ describe('genetics', () => {
         },
         {
           "crest": [
-            0,
-            0,
+            1,
+            1,
           ],
           "grouse": [
             1,
             0,
           ],
           "pattern": [
-            1,
             2,
+            1,
+          ],
+          "piebald": [
+            0,
+            0,
           ],
           "red": [
-            1,
-            1,
+            0,
+            0,
           ],
           "sex": "ZZ",
           "slipper": [
             0,
-            1,
+            0,
           ],
           "spread": [
             0,
-            1,
+            0,
           ],
           "z": [
             {
-              "color": 0,
+              "color": 2,
               "dilute": 0,
             },
             {
-              "color": 1,
-              "dilute": 1,
+              "color": 0,
+              "dilute": 0,
             },
           ],
         },

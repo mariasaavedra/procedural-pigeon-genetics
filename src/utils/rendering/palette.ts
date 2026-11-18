@@ -2,7 +2,7 @@
  * Maps a phenotype, material and surface position to an RGB color (0-1 per channel).
  * Plumage colors are stylized approximations, not measured values.
  */
-import type { BodyRegion, Pattern, Phenotype } from '../../types/genetics';
+import type { BodyRegion, EyeColor, Pattern, Phenotype } from '../../types/genetics';
 import { Material, type MaterialId } from './materials';
 import { mix, type Vec3 } from './vector';
 
@@ -80,8 +80,15 @@ const BREAST_FRONT = 0;
 
 /** Piebald white is a warm off-white so it still reads as feathers under the riso shading. */
 const PIEBALD_WHITE: Vec3 = [0.95, 0.94, 0.9];
-/** Dark "bull" iris of recessive white birds. */
-const BULL_EYE: Vec3 = [0.18, 0.1, 0.07];
+/** Iris colors. Bull irises are transparent, so they show the dark back of the eye. */
+const IRIS_COLORS: Record<EyeColor, Vec3> = {
+  orange: EYE_ORANGE,
+  pearl: [0.9, 0.88, 0.82],
+  bull: [0.12, 0.08, 0.06],
+  albino: [0.92, 0.62, 0.62],
+};
+/** Albino pupils look pinkish red from the blood vessels behind them. */
+const ALBINO_PUPIL: Vec3 = [0.62, 0.2, 0.22];
 
 /** Hermite interpolation: 0 below `edge0`, 1 above `edge1`, smooth in between. */
 function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -189,7 +196,8 @@ export function bodyRegion(point: Vec3, material: MaterialId): BodyRegion {
 }
 
 export function pigment(phenotype: Phenotype, material: MaterialId, point: Vec3): Vec3 {
-  if (material === Material.EyeOrange && phenotype.bullEyes) return BULL_EYE;
+  if (material === Material.EyeOrange) return IRIS_COLORS[phenotype.eyeColor];
+  if (material === Material.EyeBlack && phenotype.eyeColor === 'albino') return ALBINO_PUPIL;
   const fixed = fixedColor(point, material);
   if (fixed) return fixed;
 

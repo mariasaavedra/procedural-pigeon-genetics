@@ -1,6 +1,7 @@
 import type {
   BodyRegion,
   Color,
+  EyeColor,
   Genotype,
   Pair,
   Pattern,
@@ -96,7 +97,32 @@ function describeName({ color, pattern, dilute, red, spread }: NameTraits): stri
   return `${colorName} ${ALLELES.pattern[pattern].toLowerCase()}`;
 }
 
-function describeMasking(red: boolean, spread: boolean, allWhite: boolean): string {
+/**
+ * Eye color epistasis (Utah): albino > bull > pearl/orange.
+ * Bull eyes come with recessive white plumage. Orange is dominant to pearl.
+ */
+function resolveEyeColor(genotype: Genotype, albino: boolean, recessiveWhite: boolean): EyeColor {
+  if (albino) return 'albino';
+  if (recessiveWhite) return 'bull';
+  return genotype.eye.every((allele) => allele === 1) ? 'pearl' : 'orange';
+}
+
+const EYE_COLOR_NAMES: Record<EyeColor, string> = {
+  orange: 'Orange eyes',
+  pearl: 'Pearl eyes',
+  bull: 'Bull eyes',
+  albino: 'Pink albino eyes',
+};
+
+function describeMasking(
+  red: boolean,
+  spread: boolean,
+  allWhite: boolean,
+  albino: boolean,
+): string {
+  if (albino) {
+    return 'Albino makes no pigment and masks every color gene. Hidden alleles remain inheritable.';
+  }
   if (allWhite) return 'Recessive white masks all pigment. Hidden alleles remain inheritable.';
   if (red) return 'Recessive red masks major color, spread and wing pattern.';
   if (spread) return 'Spread masks wing pattern. Hidden alleles remain inheritable.';
@@ -111,6 +137,8 @@ function describeMasking(red: boolean, spread: boolean, allWhite: boolean): stri
  * - recessive red, crest, grouse: recessive; need two copies. Red masks color, spread and pattern.
  * - slipper: incompletely dominant; the dose (0-2) matters.
  * - piebald: see {@link resolveWhite}. Recessive white masks everything else.
+ * - albino: recessive (an app assumption); no pigment anywhere, masks everything.
+ * - eye color: see {@link resolveEyeColor}.
  *
  * Masked alleles are still reported (e.g. `pattern`) because they remain inheritable.
  */
@@ -124,6 +152,7 @@ export function resolvePhenotype(genotype: Genotype): Phenotype {
   const slipper = (genotype.slipper[0] + genotype.slipper[1]) as SlipperDose;
   const grouse = genotype.grouse.every((allele) => allele === 1);
   const white = resolveWhite(genotype.piebald);
+  const albino = genotype.albino.every((allele) => allele === 1);
 
   return {
     color,
@@ -134,28 +163,34 @@ export function resolvePhenotype(genotype: Genotype): Phenotype {
     crest,
     slipper,
     grouse,
-    whiteRegions: white.regions,
-    bullEyes: white.allWhite,
+    whiteRegions: albino ? ALL_REGIONS : white.regions,
+    eyeColor: resolveEyeColor(genotype, albino, white.allWhite),
+    albino,
     piebald: white.name,
     feet: describeFeet(slipper, grouse),
-    name: white.allWhite
-      ? 'Recessive white'
-      : describeName({ color, pattern, dilute, red, spread }),
-    mask: describeMasking(red, spread, white.allWhite),
+    name: albino
+      ? 'Albino'
+      : white.allWhite
+        ? 'Recessive white'
+        : describeName({ color, pattern, dilute, red, spread }),
+    mask: describeMasking(red, spread, white.allWhite, albino),
   };
 }
 
 /** Short trait labels shown as chips under the preview. */
 export function describeTraits(phenotype: Phenotype): string[] {
-  const { red, spread, bullEyes } = phenotype;
-  if (bullEyes)
-    return ['All white', 'Bull eyes', phenotype.crest ? 'Crest' : 'No crest', phenotype.feet];
+  const { red, spread, eyeColor } = phenotype;
+  const eyes = EYE_COLOR_NAMES[eyeColor];
+  const crest = phenotype.crest ? 'Crest' : 'No crest';
+  if (phenotype.albino) return ['Albino', eyes, crest, phenotype.feet];
+  if (eyeColor === 'bull') return ['All white', eyes, crest, phenotype.feet];
   return [
     red ? 'Recessive red expressed' : ALLELES.color[phenotype.color],
     red || spread ? 'Solid plumage' : ALLELES.pattern[phenotype.pattern],
     phenotype.dilute ? 'Dilute' : 'Full pigment',
     phenotype.piebald ? `${phenotype.piebald} piebald` : 'No piebald',
-    phenotype.crest ? 'Crest' : 'No crest',
+    eyes,
+    crest,
     phenotype.feet,
   ];
 }

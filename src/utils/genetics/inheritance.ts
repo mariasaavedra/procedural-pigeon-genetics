@@ -29,6 +29,10 @@ const VARIANT_FREQUENCY = 0.43;
  * whiteneck, baldhead, recessive white). Most random birds carry no piebald allele.
  */
 const PIEBALD_WEIGHTS = [70, 6, 6, 6, 6, 6];
+/** Probability that a random eye color allele is pearl. */
+const PEARL_FREQUENCY = 0.3;
+/** Probability that a random allele is albino; kept low so albino birds are rare. */
+const ALBINO_FREQUENCY = 0.1;
 
 /**
  * Chance that color and dilute are separated by crossing over in the sire.
@@ -67,8 +71,16 @@ export function randomGenotype(random: Random, sex: Sex = randomSex(random)): Ge
   const secondZ = sex === 'ZZ' ? randomZChromosome(random) : null;
   // Genes added later are drawn last, so existing seeds keep all earlier traits.
   const piebald: Pair<PiebaldAllele> = [randomPiebaldAllele(random), randomPiebaldAllele(random)];
+  const eye: Pair<Binary> = [
+    randomBit(PEARL_FREQUENCY, random),
+    randomBit(PEARL_FREQUENCY, random),
+  ];
+  const albino: Pair<Binary> = [
+    randomBit(ALBINO_FREQUENCY, random),
+    randomBit(ALBINO_FREQUENCY, random),
+  ];
 
-  const genes = { ...autosomal, piebald };
+  const genes = { ...autosomal, piebald, eye, albino };
   if (secondZ) return { ...genes, sex: 'ZZ', z: [firstZ, secondZ] };
   return { ...genes, sex: 'ZW', z: [firstZ] };
 }
@@ -105,6 +117,8 @@ export function cross(sire: Genotype, dam: Genotype, random: Random): Genotype {
     slipper: inheritPair(sire.slipper, dam.slipper, random),
     grouse: inheritPair(sire.grouse, dam.grouse, random),
     piebald: inheritPair(sire.piebald, dam.piebald, random),
+    eye: inheritPair(sire.eye, dam.eye, random),
+    albino: inheritPair(sire.albino, dam.albino, random),
   };
 
   if (sex === 'ZZ') return { ...autosomal, sex, z: [paternalZ, { ...dam.z[0] }] };

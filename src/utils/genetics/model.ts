@@ -25,6 +25,8 @@ export const AUTOSOMAL_GENES: readonly AutosomalGene[] = [
   'slipper',
   'grouse',
   'piebald',
+  'eye',
+  'albino',
 ];
 
 /** Display names for each allele, indexed by allele value. */
@@ -38,6 +40,8 @@ export const ALLELES = {
   slipper: ['No slipper', 'Slipper'],
   grouse: ['No grouse', 'Grouse'],
   piebald: ['None', 'Bib', 'Helmet', 'Whiteneck', 'Baldhead', 'Recessive white'],
+  eye: ['Orange', 'Pearl'],
+  albino: ['Not albino', 'Albino'],
 } as const;
 
 export const GENE_LABELS: Record<Gene, string> = {
@@ -50,6 +54,8 @@ export const GENE_LABELS: Record<Gene, string> = {
   slipper: 'Slipper',
   grouse: 'Grouse',
   piebald: 'Piebald (EDNRB2)',
+  eye: 'Eye color',
+  albino: 'Albino',
 };
 
 export function isSexLinked(gene: Gene): gene is SexLinkedGene {
@@ -79,6 +85,8 @@ export function wildType(sex: Sex = 'ZZ'): Genotype {
     slipper: [0, 0],
     grouse: [0, 0],
     piebald: [0, 0],
+    eye: [0, 0],
+    albino: [0, 0],
   };
   return withSexChromosomes(autosomal, sex, z, { ...z });
 }
