@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { Toggle } from '@/components/ui/toggle';
 import { GenotypeEditor } from '../features/genotype-editor/components/GenotypeEditor';
 import { SeedForm } from '../features/specimen/components/SeedForm';
 import { SpecimenPreview } from '../features/specimen/components/SpecimenPreview';
@@ -38,15 +40,17 @@ export default function App() {
 
         <aside className="panel">
           <div className="actions">
-            <button className="primary" onClick={() => generateFromSeed(freshSeed())}>
+            <Button className="flex-1" onClick={() => generateFromSeed(freshSeed())}>
               Generate pigeon ↻
-            </button>
-            <button aria-pressed={isWildType} onClick={toggleWildType}>
+            </Button>
+            <Toggle variant="outline" pressed={isWildType} onPressedChange={toggleWildType}>
               Wild type
-            </button>
+            </Toggle>
           </div>
           <GenotypeEditor value={genotype} onChange={select} />
-          <button onClick={exportGenotype}>Export genotype JSON</button>
+          <Button variant="outline" size="sm" onClick={exportGenotype}>
+            Export genotype JSON
+          </Button>
         </aside>
         {/* Breeding laboratory is hidden for now. To restore it, render:
             <BreedingPanel current={genotype} onSelect={select} /> */}

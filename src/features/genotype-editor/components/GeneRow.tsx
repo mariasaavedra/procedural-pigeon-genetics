@@ -1,3 +1,5 @@
+import { NativeSelect } from '@/components/ui/native-select';
+import { Toggle } from '@/components/ui/toggle';
 import type { Gene, Genotype } from '../../../types/genetics';
 import {
   ALLELES,
@@ -44,29 +46,31 @@ export function GeneRow({ gene, genotype, onChange }: GeneRowProps) {
             </span>
           );
         }
-        const value = sexLinked ? genotype.z[index]?.[gene] : genotype[gene][index];
+        const value = (sexLinked ? genotype.z[index]?.[gene] : genotype[gene][index]) ?? 0;
         const ariaLabel = `${label} allele ${index + 1}`;
 
         if (isTwoAlleleGene(gene)) {
           return (
-            <button
+            <Toggle
               key={index}
-              type="button"
-              className="allele-chip"
+              variant="outline"
+              size="xs"
+              className="w-full min-w-0 truncate"
               aria-label={ariaLabel}
-              aria-pressed={value === 1}
-              title={ALLELES[gene][value ?? 0]}
-              onClick={() => setAllele(index, value === 1 ? 0 : 1)}
+              title={ALLELES[gene][value]}
+              pressed={value === 1}
+              onPressedChange={(pressed) => setAllele(index, pressed ? 1 : 0)}
             >
-              {SHORT_ALLELES[gene][value ?? 0]}
-            </button>
+              {SHORT_ALLELES[gene][value]}
+            </Toggle>
           );
         }
         return (
-          <select
+          <NativeSelect
             key={index}
+            className="h-7"
             aria-label={ariaLabel}
-            title={ALLELES[gene][value ?? 0]}
+            title={ALLELES[gene][value]}
             value={value}
             onChange={(event) => setAllele(index, Number(event.target.value))}
           >
@@ -75,7 +79,7 @@ export function GeneRow({ gene, genotype, onChange }: GeneRowProps) {
                 {alleleName}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         );
       })}
     </div>

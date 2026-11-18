@@ -1,4 +1,6 @@
 import { useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Toggle } from '@/components/ui/toggle';
 import { useCameraControls } from '../hooks/useCameraControls';
 import { usePigeonRenderer, type ModelStatus } from '../hooks/usePigeonRenderer';
 import { downloadBlob } from '../../../utils/download';
@@ -42,21 +44,37 @@ export function PigeonStage({ phenotype, subtitle }: PigeonStageProps) {
           <p>{subtitle}</p>
         </div>
         <div className="toolbar">
-          <button disabled={!isReady} aria-pressed={autoRotating} onClick={toggleAutoRotate}>
+          <Toggle
+            variant="outline"
+            size="sm"
+            disabled={!isReady}
+            pressed={autoRotating}
+            onPressedChange={toggleAutoRotate}
+          >
             {autoRotating ? 'Pause' : 'Auto rotate'}
-          </button>
-          <button disabled={!isReady} onClick={() => showView(CAMERA_VIEWS.front)}>
+          </Toggle>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!isReady}
+            onClick={() => showView(CAMERA_VIEWS.front)}
+          >
             Front
-          </button>
-          <button disabled={!isReady} onClick={() => showView(CAMERA_VIEWS.side)}>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!isReady}
+            onClick={() => showView(CAMERA_VIEWS.side)}
+          >
             Side
-          </button>
-          <button disabled={!isReady} onClick={() => showView()}>
+          </Button>
+          <Button variant="outline" size="sm" disabled={!isReady} onClick={() => showView()}>
             Reset view
-          </button>
-          <button disabled={!isReady} onClick={savePng}>
+          </Button>
+          <Button variant="outline" size="sm" disabled={!isReady} onClick={savePng}>
             Save PNG
-          </button>
+          </Button>
         </div>
       </div>
     </section>
@@ -70,7 +88,9 @@ function StageStatus({ status, onRetry }: { status: ModelStatus; onRetry: () => 
       {status === 'error' && (
         <>
           <span>Model unavailable. </span>
-          <button onClick={onRetry}>Retry</button>
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            Retry
+          </Button>
         </>
       )}
     </div>

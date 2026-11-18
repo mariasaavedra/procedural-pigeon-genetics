@@ -30,7 +30,7 @@ it('switches sex with the segmented control', async () => {
   const onChange = vi.fn();
   render(<GenotypeEditor value={wildType()} onChange={onChange} />);
 
-  await userEvent.click(screen.getByRole('button', { name: 'Female · ZW' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Female · ZW' }));
 
   expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ sex: 'ZW' }));
 });

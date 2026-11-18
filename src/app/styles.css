@@ -1,479 +1,421 @@
+@import 'tailwindcss';
+
 /* ---------- Design tokens ---------- */
 
 :root {
-  --color-text: #252925;
-  --color-background: #f4f2ed;
-  --color-muted: #60695d;
-  --color-border: #d7d7cc;
-  --color-control-border: #c9cdc1;
-  --color-control-background: #faf9f5;
-  --color-control-hover: #e4e8dc;
-  --color-accent: #344b3b;
-  --color-accent-hover: #48634e;
-  --color-brand: #778a71;
-  /* Keep in sync with BACKGROUND in utils/rendering/renderer.ts. */
-  --color-stage: #cfcbc0;
-  /* Text on the stage, darker than --color-muted for contrast on the mid-tone stage. */
-  --color-stage-text: #4a5147;
+  --app-text: #252925;
+  /* The page and the 3D stage share one mid-tone warm grey. Keep in sync with
+     BACKGROUND in utils/rendering/renderer.ts. */
+  --app-background: #cfcbc0;
+  --app-stage: var(--app-background);
+  /* Muted text, dark enough for contrast on the mid-tone background. */
+  --app-muted: #4a5147;
+  --app-border: #b7b3a8;
+  --app-control-border: #b3afa4;
+  --app-control-background: #faf9f5;
+  --app-control-hover: #e4e8dc;
+  --app-accent: #344b3b;
+  --app-accent-hover: #48634e;
+  --app-brand: #5f7359;
   --font-size-small: 12px;
 
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
-  color: var(--color-text);
-  background: var(--color-background);
-  font-size: 15px;
-  line-height: 1.5;
-  font-synthesis: none;
-}
-
-/* ---------- Base ---------- */
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h2 {
-  font-size: 16px;
-  margin: 0 0 12px;
-}
-
-h3 {
-  font-size: var(--font-size-small);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--color-muted);
-  margin: 20px 0 8px;
-}
-
-.note {
-  font-size: var(--font-size-small);
-  color: var(--color-muted);
-  margin: 8px 0;
-}
-
-/* ---------- Page layout ---------- */
-
-header,
-main,
-footer {
-  max-width: 1200px;
-  margin: auto;
-}
-
-header {
-  padding: 26px 28px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--color-border);
-  gap: 12px;
-}
-
-header > span {
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-  text-align: right;
-}
-
-.wordmark {
-  font-size: 24px;
-  font-weight: 750;
-  letter-spacing: -1px;
-  text-decoration: none;
-  color: inherit;
-}
-
-.wordmark span {
-  color: var(--color-brand);
-}
-
-main {
-  padding: 22px 28px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
-  gap: 24px;
-}
-
-footer {
-  padding: 12px 28px 32px;
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}
-
-footer a {
-  color: inherit;
-}
-
-/* ---------- Form controls ---------- */
-
-button,
-input,
-select {
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--color-control-border);
-  background: var(--color-control-background);
-  border-radius: 5px;
-  padding: 8px 11px;
-  min-height: 39px;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:hover:not(:disabled) {
-  background: var(--color-control-hover);
-}
-
-/* Toggle buttons (Wild type, Auto rotate) while switched on. */
-button[aria-pressed='true'] {
-  background: var(--color-control-hover);
-  border-color: var(--color-accent);
-}
-
-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-.primary {
-  background: var(--color-accent);
-  color: white;
-  border-color: var(--color-accent);
-  font-weight: 600;
-}
-
-.primary:hover:not(:disabled) {
-  background: var(--color-accent-hover);
-}
-
-.toolbar,
-.actions,
-.seed {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.toolbar button {
-  font-size: var(--font-size-small);
-}
-
-/* ---------- Pigeon stage ---------- */
-
-.stage {
-  position: relative;
-  background: var(--color-stage);
-  border: 1px solid #bfbbb0;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.stage canvas {
-  width: 100%;
-  height: 440px;
-  display: block;
-  touch-action: none;
-  cursor: grab;
-}
-
-.stage canvas:active {
-  cursor: grabbing;
-}
-
-.stage-top {
-  position: absolute;
-  top: 18px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--color-stage-text);
-}
-
-.stage-status {
-  position: absolute;
-  top: 64px;
-  left: 20px;
-  right: 20px;
-  text-align: center;
-  pointer-events: none;
-}
-
-.stage-status button {
-  pointer-events: auto;
-}
-
-.stage-bottom {
-  padding: 0 20px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.stage-bottom h1 {
-  margin: 0;
-  font-size: 27px;
-  line-height: 1.2;
-  letter-spacing: -0.8px;
-}
-
-.stage-bottom p {
-  margin: 5px 0 0;
-  color: var(--color-stage-text);
-}
-
-/* ---------- Specimen: traits and seed ---------- */
-
-.traits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 12px 0;
-}
-
-.traits span {
-  border: 1px solid #c5cbbd;
-  border-radius: 20px;
-  padding: 4px 9px;
-  font-size: var(--font-size-small);
-  background: #f8f8f2;
-}
-
-.seed {
-  margin-top: 16px;
-}
-
-.seed input {
-  width: 150px;
-}
-
-/* ---------- Side panel and genotype editor ---------- */
-
-.actions {
-  margin-bottom: 14px;
-}
-
-.actions .primary {
-  flex: 1;
-}
-
-.genotype-editor {
-  margin-bottom: 12px;
-}
-
-.editor-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.editor-header h2 {
-  margin: 0;
-}
-
-/* Segmented control (sex). */
-.segmented {
-  display: inline-flex;
-}
-
-.segmented button {
-  min-height: 28px;
-  padding: 3px 10px;
-  font-size: var(--font-size-small);
-  border-radius: 0;
-}
-
-.segmented button:first-child {
-  border-radius: 5px 0 0 5px;
-}
-
-.segmented button:last-child {
-  border-radius: 0 5px 5px 0;
-  margin-left: -1px;
-}
-
-.segmented button[aria-pressed='true'],
-.allele-chip[aria-pressed='true'] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: white;
-}
-
-/* Collapsible gene groups. */
-.gene-group {
-  border-top: 1px solid var(--color-border);
-  padding-bottom: 4px;
-}
-
-.gene-group > summary,
-.gene-notes > summary {
-  cursor: pointer;
-  padding: 7px 0 5px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
-.gene-notes {
-  border-top: 1px solid var(--color-border);
-}
-
-/* One gene: label, then a control per allele copy. */
-.gene {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) 1fr 1fr;
-  gap: 4px;
-  align-items: center;
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
-.gene:nth-of-type(even) {
-  background: rgba(0, 0, 0, 0.03);
-}
-
-.gene-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--font-size-small);
-  font-weight: 600;
-  min-width: 0;
-}
-
-.gene select,
-.allele-chip {
-  width: 100%;
-  min-width: 0;
-  min-height: 28px;
-  padding: 3px 6px;
-  font-size: var(--font-size-small);
-}
-
-.allele-chip {
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Marks sex-linked (Z chromosome) genes. */
-.z-badge {
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1;
-  padding: 2px 4px;
-  border-radius: 3px;
-  border: 1px solid var(--color-control-border);
-  color: var(--color-muted);
-}
-
-/* Placeholder for the W chromosome's missing allele. */
-.w {
-  text-align: center;
-  font-size: var(--font-size-small);
-  color: #777;
-}
-
-/* ---------- Breeding laboratory ---------- */
-
-.breeding {
-  grid-column: 1 / -1;
-  border-top: 1px solid var(--color-border);
-  padding-top: 18px;
-}
-
-.breeding summary {
-  cursor: pointer;
-  font-weight: 650;
-}
-
-.parents {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 10px 0;
-}
-
-.parent {
-  border: 1px solid #d4d7cb;
-  border-radius: 6px;
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: space-between;
-}
-
-.parent p {
-  margin: 5px 0 0;
-  color: var(--color-muted);
-  font-size: var(--font-size-small);
-}
-
-.offspring {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.offspring button {
-  font-size: var(--font-size-small);
-}
-
-/* ---------- Small screens ---------- */
+  /* shadcn/ui tokens, mapped onto the app palette. */
+  --background: var(--app-background);
+  --foreground: var(--app-text);
+  --card: var(--app-control-background);
+  --primary: var(--app-accent);
+  --primary-foreground: #ffffff;
+  --accent: var(--app-control-hover);
+  --accent-foreground: var(--app-text);
+  --muted-foreground: var(--app-muted);
+  --input: var(--app-control-border);
+  --ring: var(--app-accent);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/*
+ * App styles live in the base layer so Tailwind utilities (used by the shadcn
+ * components in components/ui) can override them.
+ */
+@layer base {
+  :root {
+    font-family:
+      system-ui,
+      -apple-system,
+      sans-serif;
+    color: var(--app-text);
+    background: var(--app-background);
+    font-size: 15px;
+    line-height: 1.5;
+    font-synthesis: none;
+  }
+
+  /* ---------- Base ---------- */
+
+  body {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 12px;
+  }
+
+  .note {
+    font-size: var(--font-size-small);
+    color: var(--app-muted);
+    margin: 8px 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 3px;
+  }
+
+  /* ---------- Page layout ---------- */
+
+  header,
+  main,
+  footer {
+    max-width: 1200px;
+    margin: auto;
+  }
 
-@media (max-width: 760px) {
   header {
-    padding: 16px;
+    padding: 26px 28px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--app-border);
+    gap: 12px;
+  }
+
+  header > span {
+    color: var(--app-muted);
+    font-size: var(--font-size-small);
+    text-align: right;
+  }
+
+  .wordmark {
+    font-size: 24px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .wordmark span {
+    color: var(--app-brand);
   }
 
   main {
-    display: block;
-    padding: 14px;
+    padding: 22px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+    gap: 24px;
   }
 
   footer {
-    padding: 14px;
+    padding: 12px 28px 32px;
+    color: var(--app-muted);
+    font-size: var(--font-size-small);
+  }
+
+  footer a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .toolbar,
+  .actions,
+  .seed {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ---------- Pigeon stage ---------- */
+
+  .stage {
+    position: relative;
+    background: var(--app-stage);
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    overflow: hidden;
   }
 
   .stage canvas {
-    height: 360px;
+    width: 100%;
+    height: 440px;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .stage canvas:active {
+    cursor: grabbing;
+  }
+
+  .stage-top {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--app-muted);
+  }
+
+  .stage-status {
+    position: absolute;
+    top: 64px;
+    left: 20px;
+    right: 20px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .stage-status button {
+    pointer-events: auto;
+  }
+
+  .stage-bottom {
+    padding: 0 20px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 12px;
+    flex-wrap: wrap;
   }
 
   .stage-bottom h1 {
-    font-size: 23px;
+    margin: 0;
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.8px;
   }
 
-  .panel,
+  .stage-bottom p {
+    margin: 5px 0 0;
+    color: var(--app-muted);
+  }
+
+  /* ---------- Specimen: traits and seed ---------- */
+
+  .traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+  }
+
+  .traits span {
+    border: 1px solid var(--app-control-border);
+    border-radius: 20px;
+    padding: 4px 9px;
+    font-size: var(--font-size-small);
+    background: var(--app-control-background);
+  }
+
+  .seed {
+    margin-top: 16px;
+  }
+
+  /* ---------- Side panel and genotype editor ---------- */
+
+  .actions {
+    margin-bottom: 14px;
+  }
+
+  .genotype-editor {
+    margin-bottom: 12px;
+  }
+
+  .editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .editor-header h2 {
+    margin: 0;
+  }
+
+  .gene-group,
+  .gene-notes {
+    border-top: 1px solid var(--app-border);
+  }
+
+  .gene-group {
+    padding-bottom: 4px;
+  }
+
+  .gene-notes > summary {
+    cursor: pointer;
+    padding: 7px 0 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--app-muted);
+  }
+
+  /* One gene: label, then a control per allele copy. */
+  .gene {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) 1fr 1fr;
+    gap: 4px;
+    align-items: center;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  .gene:nth-of-type(even) {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .gene-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    min-width: 0;
+  }
+
+  /* Marks sex-linked (Z chromosome) genes. */
+  .z-badge {
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 3px;
+    border: 1px solid var(--app-control-border);
+    color: var(--app-muted);
+  }
+
+  /* Placeholder for the W chromosome's missing allele. */
+  .w {
+    text-align: center;
+    font-size: var(--font-size-small);
+    color: var(--app-muted);
+  }
+
+  /* ---------- Breeding laboratory (hidden for now; still uses plain controls) ---------- */
+
   .breeding {
-    margin-top: 24px;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--app-border);
+    padding-top: 18px;
+  }
+
+  .breeding summary {
+    cursor: pointer;
+    font-weight: 650;
+  }
+
+  .breeding :is(button, input, select) {
+    border: 1px solid var(--app-control-border);
+    background: var(--app-control-background);
+    border-radius: 5px;
+    padding: 8px 11px;
+    min-height: 39px;
+    font-size: var(--font-size-small);
+    cursor: pointer;
+  }
+
+  .breeding button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .breeding .primary {
+    background: var(--app-accent);
+    color: white;
+    border-color: var(--app-accent);
+    font-weight: 600;
   }
 
   .parents {
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 10px 0;
+  }
+
+  .parent {
+    border: 1px solid var(--app-border);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .parent p {
+    margin: 5px 0 0;
+    color: var(--app-muted);
+    font-size: var(--font-size-small);
+  }
+
+  .offspring {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  /* ---------- Small screens ---------- */
+
+  @media (max-width: 760px) {
+    header {
+      padding: 16px;
+    }
+
+    main {
+      display: block;
+      padding: 14px;
+    }
+
+    footer {
+      padding: 14px;
+    }
+
+    .stage canvas {
+      height: 360px;
+    }
+
+    .stage-bottom h1 {
+      font-size: 23px;
+    }
+
+    .panel,
+    .breeding {
+      margin-top: 24px;
+    }
+
+    .parents {
+      grid-template-columns: 1fr;
+    }
   }
 }

@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { isValidSeed } from '../../../utils/genetics/random';
 import { Note } from '../../../components/Note';
 
@@ -21,16 +23,19 @@ export function SeedForm({ seed, seedMatches, onSeedChange, onGenerate }: SeedFo
           if (valid) onGenerate(Number(seed));
         }}
       >
-        <label htmlFor="seed">Seed</label>
-        <input
+        <label htmlFor="seed" className="text-sm">
+          Seed
+        </label>
+        <Input
           id="seed"
+          className="w-40"
           inputMode="numeric"
           value={seed}
           onChange={(event) => onSeedChange(event.target.value)}
         />
-        <button disabled={!valid} type="submit">
+        <Button variant="outline" disabled={!valid} type="submit">
           Generate
-        </button>
+        </Button>
       </form>
       <Note>
         {seedMatches

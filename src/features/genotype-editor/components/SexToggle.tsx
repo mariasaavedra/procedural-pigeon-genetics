@@ -1,3 +1,4 @@
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { Sex } from '../../../types/genetics';
 
 const OPTIONS: readonly { value: Sex; label: string; title: string }[] = [
@@ -10,22 +11,28 @@ interface SexToggleProps {
   onChange: (sex: Sex) => void;
 }
 
-/** Two-button segmented control for the bird's sex. */
+/** Two-segment control for the bird's sex. */
 export function SexToggle({ value, onChange }: SexToggleProps) {
   return (
-    <div className="segmented" role="group" aria-label="Sex">
+    <ToggleGroup
+      type="single"
+      aria-label="Sex"
+      value={value}
+      // Radix sends "" when the active item is clicked again; keep the current sex.
+      onValueChange={(next) => next && onChange(next as Sex)}
+    >
       {OPTIONS.map((option) => (
-        <button
+        <ToggleGroupItem
           key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
+          value={option.value}
+          size="xs"
+          className="px-2.5"
           aria-label={option.title}
           title={option.title}
-          onClick={() => onChange(option.value)}
         >
           {option.label}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }

@@ -1,3 +1,5 @@
+import { ChevronDownIcon } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import type { Genotype } from '../../../types/genetics';
 import { GENE_GROUPS, changeSex } from '../../../utils/genetics/model';
 import { Note } from '../../../components/Note';
@@ -19,12 +21,20 @@ export function GenotypeEditor({ value, onChange }: GenotypeEditorProps) {
       </div>
 
       {GENE_GROUPS.map((group) => (
-        <details key={group.title} className="gene-group" open>
-          <summary>{group.title}</summary>
-          {group.genes.map((gene) => (
-            <GeneRow key={gene} gene={gene} genotype={value} onChange={onChange} />
-          ))}
-        </details>
+        <Collapsible key={group.title} defaultOpen className="gene-group group/section">
+          <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between py-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+            {group.title}
+            <ChevronDownIcon
+              aria-hidden
+              className="size-3.5 transition-transform group-data-[state=closed]/section:-rotate-90"
+            />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            {group.genes.map((gene) => (
+              <GeneRow key={gene} gene={gene} genotype={value} onChange={onChange} />
+            ))}
+          </CollapsibleContent>
+        </Collapsible>
       ))}
 
       <details className="gene-notes">

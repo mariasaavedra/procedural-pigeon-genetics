@@ -32,7 +32,7 @@ export const CAMERA_VIEWS = {
   side: { yaw: Math.PI / 2, pitch: 0 },
 } as const satisfies Record<string, Camera>;
 
-/** Mid-tone warm grey, so white, pale and dark birds all stand out. Keep in sync with --color-stage. */
+/** Mid-tone warm grey, so white, pale and dark birds all stand out. Keep in sync with --app-background in app/styles.css. */
 const BACKGROUND = '#cfcbc0';
 const MAX_PIXEL_RATIO = 2;
 /** Shifts the model so its visual center sits at the canvas center. */
