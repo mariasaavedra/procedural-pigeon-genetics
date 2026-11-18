@@ -1,12 +1,14 @@
 /**
  * A small software renderer that draws the pigeon onto a 2D canvas using
- * flat-shaded triangles sorted back to front (painter's algorithm).
+ * flat-shaded triangles sorted back to front (painter's algorithm), finished
+ * with a riso-style gradient, grain and ground shadow.
  */
 import type { Phenotype } from '../../types/genetics';
 import { Material } from './materials';
 import type { Triangle } from './mesh';
 import { ornaments } from './ornaments';
 import { isWing, pigment } from './palette';
+import { applyRisoOverlay, drawGroundShadow, type ScreenBounds } from './risoFinish';
 import { add, centroid, scale, type Vec3 } from './vector';
 
 export interface Camera {
@@ -39,10 +41,16 @@ const WING_SUBDIVISIONS = 2;
 /** Stroke each face slightly to hide seams between neighbors. */
 const SEAM_STROKE_WIDTH = 0.6;
 
-const AMBIENT_LIGHT = 0.66;
+/**
+ * Lighting is kept soft so faces read as flat ink; the riso overlay
+ * (see risoFinish.ts) supplies the overall light-to-shadow form.
+ */
+const AMBIENT_LIGHT = 0.8;
 /** Directional lights; `length` normalizes the direction. */
-const KEY_LIGHT = { direction: [-0.45, 0.8, 0.65] as Vec3, length: 1.12, strength: 0.34 };
-const FILL_LIGHT = { direction: [0.7, 0.1, -0.5] as Vec3, length: 0.87, strength: 0.1 };
+const KEY_LIGHT = { direction: [-0.45, 0.8, 0.65] as Vec3, length: 1.12, strength: 0.18 };
+const FILL_LIGHT = { direction: [0.7, 0.1, -0.5] as Vec3, length: 0.87, strength: 0.05 };
+/** Where the feet touch the ground, in model coordinates. */
+const GROUND_POINT: Vec3 = [0, 0, 0.012];
 
 interface Face {
   points: Vec3[];
@@ -102,11 +110,26 @@ function createProjection(camera: Camera, width: number, height: number) {
     return [width / 2 + x * pixelsPerUnit, height / 2 - y * pixelsPerUnit, depth];
   };
 
-  return { rotate, project };
+  return { rotate, project, pixelsPerUnit };
+}
+
+function createLayer(): HTMLCanvasElement {
+  return document.createElement('canvas');
+}
+
+function layerContext(layer: HTMLCanvasElement): CanvasRenderingContext2D {
+  const context = layer.getContext('2d');
+  if (!context) throw new Error('Canvas is unavailable');
+  return context;
 }
 
 export class PigeonRenderer {
   private readonly context: CanvasRenderingContext2D;
+  /** Offscreen, transparent: the bird alone, so effects can be masked to its silhouette. */
+  private readonly birdLayer = createLayer();
+  private readonly birdContext = layerContext(this.birdLayer);
+  /** Offscreen scratch canvas for the riso gradient + grain overlay. */
+  private readonly overlayLayer = createLayer();
   private preparedMesh: Triangle[] = [];
   private preparedFor = '';
 
@@ -121,33 +144,47 @@ export class PigeonRenderer {
 
   draw(phenotype: Phenotype, camera: Camera) {
     const { width, height } = this.resizeCanvas();
-    const { rotate, project } = createProjection(camera, width, height);
+    const { rotate, project, pixelsPerUnit } = createProjection(camera, width, height);
 
     const faces: Face[] = [];
+    const bounds: ScreenBounds = { minX: width, minY: height, maxX: 0, maxY: 0 };
     for (const triangle of this.prepareMesh(phenotype)) {
       const normal = rotate(triangle.normal);
       if (normal[2] < BACKFACE_THRESHOLD) continue;
       const points = triangle.vertices.map(project);
+      for (const [x, y] of points) {
+        bounds.minX = Math.min(bounds.minX, x);
+        bounds.minY = Math.min(bounds.minY, y);
+        bounds.maxX = Math.max(bounds.maxX, x);
+        bounds.maxY = Math.max(bounds.maxY, y);
+      }
       const depth = (points[0][2] + points[1][2] + points[2][2]) / 3;
       const color = pigment(phenotype, triangle.material, centroid(triangle.vertices));
       faces.push({ points, depth, fill: toRgb(color, brightness(normal, triangle.material)) });
     }
     faces.sort((a, b) => a.depth - b.depth);
 
+    this.birdContext.clearRect(0, 0, width, height);
+    this.paint(this.birdContext, faces);
+
+    const [shadowX, shadowY] = project(GROUND_POINT);
     this.context.fillStyle = BACKGROUND;
     this.context.fillRect(0, 0, width, height);
-    this.paint(faces);
+    drawGroundShadow(this.context, { x: shadowX, y: shadowY, pixelsPerUnit });
+    this.context.drawImage(this.birdLayer, 0, 0);
+    applyRisoOverlay(this.context, this.birdLayer, this.overlayLayer, bounds);
   }
 
-  /** Matches the canvas backing store to its CSS size and device pixel ratio. */
+  /** Matches the canvas (and offscreen layers) to its CSS size and device pixel ratio. */
   private resizeCanvas() {
-    const { canvas } = this;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    const width = Math.max(1, Math.round(canvas.clientWidth * pixelRatio));
-    const height = Math.max(1, Math.round(canvas.clientHeight * pixelRatio));
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
+    const width = Math.max(1, Math.round(this.canvas.clientWidth * pixelRatio));
+    const height = Math.max(1, Math.round(this.canvas.clientHeight * pixelRatio));
+    for (const canvas of [this.canvas, this.birdLayer, this.overlayLayer]) {
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
     }
     return { width, height };
   }
@@ -171,8 +208,7 @@ export class PigeonRenderer {
     return this.preparedMesh;
   }
 
-  private paint(faces: Face[]) {
-    const { context } = this;
+  private paint(context: CanvasRenderingContext2D, faces: Face[]) {
     context.lineWidth = SEAM_STROKE_WIDTH;
     for (const { points, fill } of faces) {
       context.beginPath();

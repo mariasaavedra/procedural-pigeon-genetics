@@ -19,14 +19,15 @@ interface Palette {
   spread: Vec3;
 }
 
+/** Matched to a reference photo: deep reddish chocolate, darkest on the head and markings. */
 const BROWN: Palette = {
-  body: [0.64, 0.53, 0.43],
-  head: [0.46, 0.35, 0.28],
-  mark: [0.34, 0.23, 0.19],
-  tail: [0.35, 0.24, 0.19],
-  neckLower: [0.46, 0.32, 0.3],
-  neckUpper: [0.45, 0.42, 0.31],
-  spread: [0.35, 0.24, 0.19],
+  body: [0.55, 0.32, 0.24],
+  head: [0.43, 0.2, 0.15],
+  mark: [0.36, 0.17, 0.13],
+  tail: [0.4, 0.19, 0.14],
+  neckLower: [0.38, 0.17, 0.14],
+  neckUpper: [0.45, 0.22, 0.17],
+  spread: [0.42, 0.19, 0.14],
 };
 
 const BLUE: Palette = {
@@ -39,14 +40,15 @@ const BLUE: Palette = {
   spread: [0.23, 0.26, 0.3],
 };
 
+/** Matched to a reference photo: taupe head, maroon neck, warm tan shield with rust markings. */
 const ASH_RED: Palette = {
-  body: [0.8, 0.75, 0.7],
-  head: [0.63, 0.48, 0.45],
-  mark: [0.61, 0.35, 0.29],
+  body: [0.82, 0.62, 0.45],
+  head: [0.72, 0.6, 0.55],
+  mark: [0.62, 0.36, 0.22],
   tail: [0.83, 0.8, 0.75],
-  neckLower: [0.7, 0.49, 0.44],
-  neckUpper: [0.65, 0.48, 0.42],
-  spread: [0.78, 0.7, 0.64],
+  neckLower: [0.52, 0.27, 0.22],
+  neckUpper: [0.6, 0.34, 0.24],
+  spread: [0.7, 0.45, 0.32],
 };
 
 /** Indexed by major color allele: 0 = brown, 1 = blue, 2 = ash-red. */
