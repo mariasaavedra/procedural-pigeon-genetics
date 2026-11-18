@@ -1,8 +1,0 @@
-import { type Binary,type Color,type Genotype,type Pair,type Pattern,type Sex,type ZChromosome } from './model';
-export type Random = ()=>number;
-export function seededRandom(seed:number):Random {let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
-export function freshSeed():number {return crypto.getRandomValues(new Uint32Array(1))[0];}
-const pick=<T>(a:readonly T[],r:Random):T=>a[Math.floor(r()*a.length)];
-export function randomGenotype(r:Random,sex:Sex=r()<.5?'ZZ':'ZW'):Genotype {const z=():ZChromosome=>({color:pick<Color>([0,1,2],r),dilute:r()<.4?1:0});const binary=():Pair<Binary>=>[r()<.43?1:0,r()<.43?1:0];const pattern=():Pattern=>pick<Pattern>([0,1,2,3],r);const a={pattern:[pattern(),pattern()] as Pair<Pattern>,spread:binary(),red:binary(),crest:binary(),slipper:binary(),grouse:binary()};return sex==='ZZ'?{...a,sex,z:[z(),z()]}:{...a,sex,z:[z()]};}
-export const RECOMBINATION_RATE=.4;
-export function cross(sire:Genotype,dam:Genotype,r:Random):Genotype {if(sire.sex!=='ZZ'||dam.sex!=='ZW')throw new Error('Expected ZZ sire and ZW dam');const sex:Sex=r()<.5?'ZZ':'ZW',i=r()<.5?0:1,j=r()<RECOMBINATION_RATE?1-i:i;const z:ZChromosome={color:sire.z[i].color,dilute:sire.z[j].dilute};const pair=<T>(a:Pair<T>,b:Pair<T>):Pair<T>=>[pick(a,r),pick(b,r)];const a={pattern:pair(sire.pattern,dam.pattern),spread:pair(sire.spread,dam.spread),red:pair(sire.red,dam.red),crest:pair(sire.crest,dam.crest),slipper:pair(sire.slipper,dam.slipper),grouse:pair(sire.grouse,dam.grouse)};return sex==='ZZ'?{...a,sex,z:[z,{...dam.z[0]}]}:{...a,sex,z:[z]};}
