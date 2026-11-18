@@ -1,0 +1,384 @@
+/* ---------- Design tokens ---------- */
+
+:root {
+  --color-text: #252925;
+  --color-background: #f4f2ed;
+  --color-muted: #60695d;
+  --color-border: #d7d7cc;
+  --color-control-border: #c9cdc1;
+  --color-control-background: #faf9f5;
+  --color-control-hover: #e4e8dc;
+  --color-accent: #344b3b;
+  --color-accent-hover: #48634e;
+  --color-brand: #778a71;
+  /* Keep in sync with BACKGROUND in utils/rendering/renderer.ts. */
+  --color-stage: #e8e9e0;
+  --font-size-small: 12px;
+
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--color-text);
+  background: var(--color-background);
+  font-size: 15px;
+  line-height: 1.5;
+  font-synthesis: none;
+}
+
+/* ---------- Base ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h2 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+h3 {
+  font-size: var(--font-size-small);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-muted);
+  margin: 20px 0 8px;
+}
+
+.note {
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
+  margin: 8px 0;
+}
+
+/* ---------- Page layout ---------- */
+
+header,
+main,
+footer {
+  max-width: 1200px;
+  margin: auto;
+}
+
+header {
+  padding: 26px 28px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  gap: 12px;
+}
+
+header > span {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  text-align: right;
+}
+
+.wordmark {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.wordmark span {
+  color: var(--color-brand);
+}
+
+main {
+  padding: 22px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  gap: 24px;
+}
+
+footer {
+  padding: 12px 28px 32px;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+footer a {
+  color: inherit;
+}
+
+/* ---------- Form controls ---------- */
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--color-control-border);
+  background: var(--color-control-background);
+  border-radius: 5px;
+  padding: 8px 11px;
+  min-height: 39px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--color-control-hover);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.primary {
+  background: var(--color-accent);
+  color: white;
+  border-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.toolbar,
+.actions,
+.seed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toolbar button {
+  font-size: var(--font-size-small);
+}
+
+/* ---------- Pigeon stage ---------- */
+
+.stage {
+  position: relative;
+  background: var(--color-stage);
+  border: 1px solid #d9dbd0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.stage canvas {
+  width: 100%;
+  height: 440px;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.stage canvas:active {
+  cursor: grabbing;
+}
+
+.stage-top {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #596357;
+}
+
+.stage-status {
+  position: absolute;
+  top: 64px;
+  left: 20px;
+  right: 20px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.stage-status button {
+  pointer-events: auto;
+}
+
+.stage-bottom {
+  padding: 0 20px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stage-bottom h1 {
+  margin: 0;
+  font-size: 27px;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+}
+
+.stage-bottom p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+}
+
+/* ---------- Specimen: traits and seed ---------- */
+
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.traits span {
+  border: 1px solid #c5cbbd;
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: var(--font-size-small);
+  background: #f8f8f2;
+}
+
+.seed {
+  margin-top: 16px;
+}
+
+.seed input {
+  width: 150px;
+}
+
+/* ---------- Side panel and genotype editor ---------- */
+
+.actions {
+  margin-bottom: 18px;
+}
+
+.actions .primary {
+  flex: 1;
+}
+
+.sex {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gene {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+  border-top: 1px solid #dadbd1;
+  padding: 7px 0;
+}
+
+.gene-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gene select {
+  width: 100%;
+  min-width: 0;
+  font-size: var(--font-size-small);
+  padding: 6px;
+}
+
+/* Placeholder for the W chromosome's missing allele. */
+.w {
+  text-align: center;
+  font-size: var(--font-size-small);
+  color: #777;
+}
+
+/* ---------- Breeding laboratory ---------- */
+
+.breeding {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--color-border);
+  padding-top: 18px;
+}
+
+.breeding summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.parents {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.parent {
+  border: 1px solid #d4d7cb;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.parent p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.offspring {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.offspring button {
+  font-size: var(--font-size-small);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  header {
+    padding: 16px;
+  }
+
+  main {
+    display: block;
+    padding: 14px;
+  }
+
+  footer {
+    padding: 14px;
+  }
+
+  .stage canvas {
+    height: 360px;
+  }
+
+  .stage-bottom h1 {
+    font-size: 23px;
+  }
+
+  .panel,
+  .breeding {
+    margin-top: 24px;
+  }
+
+  .parents {
+    grid-template-columns: 1fr;
+  }
+}

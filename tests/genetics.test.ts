@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+import { cross, randomGenotype } from '../src/utils/genetics/inheritance';
+import { changeAllele, changeSex, wildType } from '../src/utils/genetics/model';
+import { resolvePhenotype } from '../src/utils/genetics/phenotype';
+import { seededRandom } from '../src/utils/genetics/random';
+
+describe('genetics', () => {
+  it('resolves wild type', () => {
+    expect(resolvePhenotype(wildType()).name).toBe('Blue bar');
+  });
+
+  it('applies color dominance and sex-linked dilution', () => {
+    let genotype = changeAllele(wildType(), 'color', 0, 2);
+    genotype = changeAllele(genotype, 'dilute', 0, 1);
+    expect(resolvePhenotype(genotype)).toMatchObject({ color: 2, dilute: false });
+    expect(resolvePhenotype(changeSex(genotype, 'ZW')).dilute).toBe(true);
+  });
+
+  it('masks pattern without deleting genotype', () => {
+    let genotype = changeAllele(wildType(), 'pattern', 0, 3);
+    genotype = changeAllele(genotype, 'spread', 0, 1);
+    expect(resolvePhenotype(genotype)).toMatchObject({ name: 'Black', pattern: 3 });
+
+    genotype = changeAllele(changeAllele(genotype, 'red', 0, 1), 'red', 1, 1);
+    expect(resolvePhenotype(genotype).name).toBe('Recessive red');
+    expect(genotype.pattern).toEqual([3, 1]);
+  });
+
+  it('requires both crest alleles and distinguishes foot feather doses', () => {
+    let genotype = changeAllele(wildType(), 'crest', 0, 1);
+    expect(resolvePhenotype(genotype).crest).toBe(false);
+
+    genotype = changeAllele(genotype, 'crest', 1, 1);
+    genotype = changeAllele(genotype, 'slipper', 0, 1);
+    expect(resolvePhenotype(genotype)).toMatchObject({ crest: true, feet: 'Partial slipper' });
+
+    genotype = changeAllele(changeAllele(genotype, 'grouse', 0, 1), 'grouse', 1, 1);
+    expect(resolvePhenotype(genotype).feet).toBe('Partial muff');
+  });
+
+  it('reproduces seeds', () => {
+    expect(randomGenotype(seededRandom(42))).toEqual(randomGenotype(seededRandom(42)));
+  });
+
+  it('keeps seeded output stable across refactors', () => {
+    // Seeds are user-facing, so changing the order of random() calls is a breaking change.
+    const random = seededRandom(42);
+    const sire = randomGenotype(random, 'ZZ');
+    const dam = randomGenotype(random, 'ZW');
+    expect([randomGenotype(seededRandom(42)), cross(sire, dam, random)]).toMatchInlineSnapshot(`
+      [
+        {
+          "crest": [
+            0,
+            0,
+          ],
+          "grouse": [
+            0,
+            0,
+          ],
+          "pattern": [
+            1,
+            3,
+          ],
+          "red": [
+            0,
+            1,
+          ],
+          "sex": "ZW",
+          "slipper": [
+            0,
+            1,
+          ],
+          "spread": [
+            0,
+            1,
+          ],
+          "z": [
+            {
+              "color": 0,
+              "dilute": 1,
+            },
+          ],
+        },
+        {
+          "crest": [
+            0,
+            0,
+          ],
+          "grouse": [
+            1,
+            0,
+          ],
+          "pattern": [
+            1,
+            2,
+          ],
+          "red": [
+            1,
+            1,
+          ],
+          "sex": "ZZ",
+          "slipper": [
+            0,
+            1,
+          ],
+          "spread": [
+            0,
+            1,
+          ],
+          "z": [
+            {
+              "color": 0,
+              "dilute": 0,
+            },
+            {
+              "color": 1,
+              "dilute": 1,
+            },
+          ],
+        },
+      ]
+    `);
+  });
+
+  it('passes maternal Z only to sons', () => {
+    const sire = wildType('ZZ');
+    const dam = changeAllele(wildType('ZW'), 'color', 0, 0);
+    const random = seededRandom(25);
+    for (let i = 0; i < 100; i++) {
+      const child = cross(sire, dam, random);
+      expect(child.z[0].color).toBe(1);
+      if (child.sex === 'ZZ') expect(child.z[1].color).toBe(0);
+      else expect(child.z).toHaveLength(1);
+    }
+  });
+
+  it('rejects edits to W', () => {
+    expect(() => changeAllele(wildType('ZW'), 'color', 1, 0)).toThrow();
+  });
+
+  it('does not mutate a parent', () => {
+    const genotype = wildType();
+    changeAllele(genotype, 'pattern', 0, 3);
+    expect(genotype.pattern).toEqual([1, 1]);
+  });
+});

@@ -1,0 +1,48 @@
+import { BreedingPanel } from '../features/breeding/components/BreedingPanel';
+import { GenotypeEditor } from '../features/genotype-editor/components/GenotypeEditor';
+import { SeedForm } from '../features/specimen/components/SeedForm';
+import { SpecimenPreview } from '../features/specimen/components/SpecimenPreview';
+import { SiteFooter } from '../components/SiteFooter';
+import { SiteHeader } from '../components/SiteHeader';
+import { useSpecimen } from '../features/specimen/hooks/useSpecimen';
+import { downloadGenotype } from '../utils/download';
+import { wildType } from '../utils/genetics/model';
+import { freshSeed } from '../utils/genetics/random';
+
+export default function App() {
+  const { genotype, phenotype, seed, seedMatches, select, generateFromSeed, setSeed } =
+    useSpecimen();
+
+  const exportGenotype = () =>
+    downloadGenotype({ seed: seedMatches ? Number(seed) : null, genotype, phenotype });
+
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <SpecimenPreview genotype={genotype} phenotype={phenotype}>
+          <SeedForm
+            seed={seed}
+            seedMatches={seedMatches}
+            onSeedChange={setSeed}
+            onGenerate={generateFromSeed}
+          />
+        </SpecimenPreview>
+
+        <aside className="panel">
+          <div className="actions">
+            <button className="primary" onClick={() => generateFromSeed(freshSeed())}>
+              Generate pigeon ↻
+            </button>
+            <button onClick={() => select(wildType(genotype.sex))}>Wild type</button>
+          </div>
+          <GenotypeEditor value={genotype} onChange={select} />
+          <button onClick={exportGenotype}>Export genotype JSON</button>
+        </aside>
+
+        <BreedingPanel current={genotype} onSelect={select} />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
