@@ -1,4 +1,13 @@
-import type { Color, Genotype, Pattern, Phenotype, SlipperDose } from '../../types/genetics';
+import type {
+  BodyRegion,
+  Color,
+  Genotype,
+  Pair,
+  Pattern,
+  Phenotype,
+  PiebaldAllele,
+  SlipperDose,
+} from '../../types/genetics';
 import { ALLELES } from './model';
 
 // All name tables are indexed by major color: brown, blue, ash-red.
@@ -10,6 +19,64 @@ const DILUTE_COLOR_NAMES = ['Khaki', 'Dun', 'Yellow'] as const;
 const SPREAD_COLOR_NAMES = ['Spread brown', 'Black', 'Spread ash-red'] as const;
 /** Dilute spread blue (dilute black) is "dun". */
 const DILUTE_SPREAD_COLOR_NAMES = ['Spread khaki', 'Dun', 'Spread yellow'] as const;
+
+/**
+ * White regions for each piebald allele (Maclary et al. 2023, PLoS Genetics):
+ * (Region 'bib' is the front of the neck, so whole-neck markings include it.)
+ * - Bib (A42E): white belly and flights, U-shaped bib on the neck; colored head.
+ * - Helmet (R290C): white neck, body and flights; colored head and tail.
+ * - Whiteneck (noncoding variant): white neck and breast.
+ * - Baldhead (duplication): white head and flights.
+ */
+const PIEBALD_REGIONS: Record<Exclude<PiebaldAllele, 0 | 5>, readonly BodyRegion[]> = {
+  1: ['bib', 'belly', 'flights'],
+  2: ['neck', 'bib', 'breast', 'belly', 'back', 'flights'],
+  3: ['neck', 'bib', 'breast'],
+  4: ['head', 'flights'],
+};
+
+const ALL_REGIONS: readonly BodyRegion[] = [
+  'head',
+  'neck',
+  'bib',
+  'breast',
+  'belly',
+  'back',
+  'wingShield',
+  'flights',
+  'tail',
+];
+
+const RECESSIVE_WHITE: PiebaldAllele = 5;
+
+interface WhiteMarking {
+  regions: readonly BodyRegion[];
+  /** Name of the expressed marking, or null for a solid bird. */
+  name: string | null;
+  allWhite: boolean;
+}
+
+/**
+ * - Recessive white (E256K) needs two copies; the bird is entirely white.
+ * - Other piebald alleles are treated as dominant, and two different ones combine.
+ *   The paper does not settle dominance between them; this is the app's assumption.
+ * - With one recessive white copy, the other allele's pattern (if any) shows.
+ *   Breeders report Gazzi (R290C) is dominant to recessive white.
+ */
+function resolveWhite(piebald: Pair<PiebaldAllele>): WhiteMarking {
+  if (piebald.every((allele) => allele === RECESSIVE_WHITE)) {
+    return { regions: ALL_REGIONS, name: 'Recessive white', allWhite: true };
+  }
+  const expressed = [...new Set(piebald)].filter(
+    (allele): allele is Exclude<PiebaldAllele, 0 | 5> => allele !== 0 && allele !== RECESSIVE_WHITE,
+  );
+  if (expressed.length === 0) return { regions: [], name: null, allWhite: false };
+  return {
+    regions: [...new Set(expressed.flatMap((allele) => PIEBALD_REGIONS[allele]))],
+    name: expressed.map((allele) => ALLELES.piebald[allele]).join(' + '),
+    allWhite: false,
+  };
+}
 
 function describeFeet(slipper: SlipperDose, grouse: boolean): string {
   // Slipper and grouse together produce the extreme form called "muff".
@@ -29,7 +96,8 @@ function describeName({ color, pattern, dilute, red, spread }: NameTraits): stri
   return `${colorName} ${ALLELES.pattern[pattern].toLowerCase()}`;
 }
 
-function describeMasking(red: boolean, spread: boolean): string {
+function describeMasking(red: boolean, spread: boolean, allWhite: boolean): string {
+  if (allWhite) return 'Recessive white masks all pigment. Hidden alleles remain inheritable.';
   if (red) return 'Recessive red masks major color, spread and wing pattern.';
   if (spread) return 'Spread masks wing pattern. Hidden alleles remain inheritable.';
   return 'Major color and wing pattern are expressed.';
@@ -42,6 +110,7 @@ function describeMasking(red: boolean, spread: boolean): string {
  * - spread: dominant; masks wing pattern.
  * - recessive red, crest, grouse: recessive; need two copies. Red masks color, spread and pattern.
  * - slipper: incompletely dominant; the dose (0-2) matters.
+ * - piebald: see {@link resolveWhite}. Recessive white masks everything else.
  *
  * Masked alleles are still reported (e.g. `pattern`) because they remain inheritable.
  */
@@ -54,6 +123,7 @@ export function resolvePhenotype(genotype: Genotype): Phenotype {
   const crest = genotype.crest.every((allele) => allele === 1);
   const slipper = (genotype.slipper[0] + genotype.slipper[1]) as SlipperDose;
   const grouse = genotype.grouse.every((allele) => allele === 1);
+  const white = resolveWhite(genotype.piebald);
 
   return {
     color,
@@ -64,19 +134,27 @@ export function resolvePhenotype(genotype: Genotype): Phenotype {
     crest,
     slipper,
     grouse,
+    whiteRegions: white.regions,
+    bullEyes: white.allWhite,
+    piebald: white.name,
     feet: describeFeet(slipper, grouse),
-    name: describeName({ color, pattern, dilute, red, spread }),
-    mask: describeMasking(red, spread),
+    name: white.allWhite
+      ? 'Recessive white'
+      : describeName({ color, pattern, dilute, red, spread }),
+    mask: describeMasking(red, spread, white.allWhite),
   };
 }
 
 /** Short trait labels shown as chips under the preview. */
 export function describeTraits(phenotype: Phenotype): string[] {
-  const { red, spread } = phenotype;
+  const { red, spread, bullEyes } = phenotype;
+  if (bullEyes)
+    return ['All white', 'Bull eyes', phenotype.crest ? 'Crest' : 'No crest', phenotype.feet];
   return [
     red ? 'Recessive red expressed' : ALLELES.color[phenotype.color],
     red || spread ? 'Solid plumage' : ALLELES.pattern[phenotype.pattern],
     phenotype.dilute ? 'Dilute' : 'Full pigment',
+    phenotype.piebald ? `${phenotype.piebald} piebald` : 'No piebald',
     phenotype.crest ? 'Crest' : 'No crest',
     phenotype.feet,
   ];

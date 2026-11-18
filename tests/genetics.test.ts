@@ -30,6 +30,36 @@ describe('genetics', () => {
     ]);
   });
 
+  describe('piebald', () => {
+    const withPiebald = (first: number, second: number, genotype = wildType()) =>
+      resolvePhenotype(
+        changeAllele(changeAllele(genotype, 'piebald', 0, first), 'piebald', 1, second),
+      );
+
+    it('makes two recessive white copies entirely white with bull eyes', () => {
+      const dilute = changeAllele(changeAllele(wildType(), 'dilute', 0, 1), 'dilute', 1, 1);
+      const phenotype = withPiebald(5, 5, dilute);
+      expect(phenotype).toMatchObject({ name: 'Recessive white', bullEyes: true });
+      expect(phenotype.whiteRegions).toHaveLength(9);
+    });
+
+    it('hides a single recessive white copy', () => {
+      expect(withPiebald(5, 0)).toMatchObject({ whiteRegions: [], piebald: null, bullEyes: false });
+    });
+
+    it('shows the other piebald allele over one recessive white copy', () => {
+      expect(withPiebald(2, 5)).toMatchObject({ piebald: 'Helmet', bullEyes: false });
+      expect(withPiebald(2, 5).whiteRegions).not.toContain('head');
+    });
+
+    it('combines two different piebald alleles', () => {
+      const phenotype = withPiebald(2, 4);
+      expect(phenotype.piebald).toBe('Helmet + Baldhead');
+      expect(phenotype.whiteRegions).toEqual(expect.arrayContaining(['head', 'neck', 'flights']));
+      expect(phenotype.name).toBe('Blue bar');
+    });
+  });
+
   it('masks pattern without deleting genotype', () => {
     let genotype = changeAllele(wildType(), 'pattern', 0, 3);
     genotype = changeAllele(genotype, 'spread', 0, 1);

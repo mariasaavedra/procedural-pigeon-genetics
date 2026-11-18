@@ -34,6 +34,17 @@ export function pick<T>(items: readonly T[], random: Random): T {
   return items[Math.floor(random() * items.length)];
 }
 
+/** Picks an index with probability proportional to its weight. Uses one random() call. */
+export function weightedIndex(weights: readonly number[], random: Random): number {
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  let remaining = random() * total;
+  for (let index = 0; index < weights.length; index++) {
+    remaining -= weights[index];
+    if (remaining < 0) return index;
+  }
+  return weights.length - 1;
+}
+
 export function chance(probability: number, random: Random): boolean {
   return random() < probability;
 }

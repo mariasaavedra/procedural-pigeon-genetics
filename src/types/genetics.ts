@@ -20,6 +20,17 @@ export type Pattern = 0 | 1 | 2 | 3;
 /** Two-allele genes. 0 = wild type, 1 = variant. */
 export type Binary = 0 | 1;
 
+/**
+ * Piebald (EDNRB2) allelic series, after Maclary et al. 2023 (PLoS Genetics).
+ * 0 = none (wild type), 1 = bib (A42E), 2 = helmet (R290C), 3 = whiteneck (noncoding variant),
+ * 4 = baldhead (duplication), 5 = recessive white (E256K).
+ */
+export type PiebaldAllele = 0 | 1 | 2 | 3 | 4 | 5;
+
+/** Body regions that piebald alleles can turn white. */
+export type BodyRegion =
+  'head' | 'neck' | 'bib' | 'breast' | 'belly' | 'back' | 'wingShield' | 'flights' | 'tail';
+
 /** The two copies of a gene, one inherited from each parent. */
 export type Pair<T> = readonly [T, T];
 
@@ -36,6 +47,7 @@ export interface AutosomalGenes {
   readonly crest: Pair<Binary>;
   readonly slipper: Pair<Binary>;
   readonly grouse: Pair<Binary>;
+  readonly piebald: Pair<PiebaldAllele>;
 }
 
 interface MaleSexChromosomes {
@@ -68,6 +80,12 @@ export interface Phenotype {
   crest: boolean;
   slipper: SlipperDose;
   grouse: boolean;
+  /** Regions painted white by piebald alleles. All regions for recessive white. */
+  whiteRegions: readonly BodyRegion[];
+  /** Recessive white birds have dark "bull" eyes. */
+  bullEyes: boolean;
+  /** Display name of the expressed piebald pattern, or null when the bird is solid. */
+  piebald: string | null;
   feet: string;
   name: string;
   mask: string;

@@ -10,10 +10,11 @@ import type {
   Genotype,
   Pair,
   Pattern,
+  PiebaldAllele,
   Sex,
   ZChromosome,
 } from '../../types/genetics';
-import { chance, pick, type Random } from './random';
+import { chance, pick, weightedIndex, type Random } from './random';
 
 const COLORS: readonly Color[] = [0, 1, 2];
 const PATTERNS: readonly Pattern[] = [0, 1, 2, 3];
@@ -22,6 +23,12 @@ const PATTERNS: readonly Pattern[] = [0, 1, 2, 3];
 const DILUTE_FREQUENCY = 0.4;
 /** Probability that a randomly generated two-allele autosomal gene copy is the variant. */
 const VARIANT_FREQUENCY = 0.43;
+
+/**
+ * Relative frequency of each piebald allele in random birds (none, bib, helmet,
+ * whiteneck, baldhead, recessive white). Most random birds carry no piebald allele.
+ */
+const PIEBALD_WEIGHTS = [70, 6, 6, 6, 6, 6];
 
 /**
  * Chance that color and dilute are separated by crossing over in the sire.
@@ -42,6 +49,10 @@ function randomBinaryPair(random: Random): Pair<Binary> {
   return [randomBit(VARIANT_FREQUENCY, random), randomBit(VARIANT_FREQUENCY, random)];
 }
 
+function randomPiebaldAllele(random: Random): PiebaldAllele {
+  return weightedIndex(PIEBALD_WEIGHTS, random) as PiebaldAllele;
+}
+
 export function randomGenotype(random: Random, sex: Sex = randomSex(random)): Genotype {
   const autosomal = {
     pattern: [pick(PATTERNS, random), pick(PATTERNS, random)] as Pair<Pattern>,
@@ -52,10 +63,14 @@ export function randomGenotype(random: Random, sex: Sex = randomSex(random)): Ge
     grouse: randomBinaryPair(random),
   };
   // Females draw only one Z, so the number of random() calls depends on sex.
-  if (sex === 'ZZ') {
-    return { ...autosomal, sex, z: [randomZChromosome(random), randomZChromosome(random)] };
-  }
-  return { ...autosomal, sex, z: [randomZChromosome(random)] };
+  const firstZ = randomZChromosome(random);
+  const secondZ = sex === 'ZZ' ? randomZChromosome(random) : null;
+  // Genes added later are drawn last, so existing seeds keep all earlier traits.
+  const piebald: Pair<PiebaldAllele> = [randomPiebaldAllele(random), randomPiebaldAllele(random)];
+
+  const genes = { ...autosomal, piebald };
+  if (secondZ) return { ...genes, sex: 'ZZ', z: [firstZ, secondZ] };
+  return { ...genes, sex: 'ZW', z: [firstZ] };
 }
 
 /** One allele from each parent, chosen at random (independent assortment). */
@@ -89,6 +104,7 @@ export function cross(sire: Genotype, dam: Genotype, random: Random): Genotype {
     crest: inheritPair(sire.crest, dam.crest, random),
     slipper: inheritPair(sire.slipper, dam.slipper, random),
     grouse: inheritPair(sire.grouse, dam.grouse, random),
+    piebald: inheritPair(sire.piebald, dam.piebald, random),
   };
 
   if (sex === 'ZZ') return { ...autosomal, sex, z: [paternalZ, { ...dam.z[0] }] };

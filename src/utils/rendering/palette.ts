@@ -2,7 +2,7 @@
  * Maps a phenotype, material and surface position to an RGB color (0-1 per channel).
  * Plumage colors are stylized approximations, not measured values.
  */
-import type { Pattern, Phenotype } from '../../types/genetics';
+import type { BodyRegion, Pattern, Phenotype } from '../../types/genetics';
 import { Material, type MaterialId } from './materials';
 import { mix, type Vec3 } from './vector';
 
@@ -56,7 +56,8 @@ const PALETTES: readonly [Palette, Palette, Palette] = [BROWN, BLUE, ASH_RED];
 
 const EYE_ORANGE: Vec3 = [0.83, 0.42, 0.18];
 const EYE_BLACK: Vec3 = [0.035, 0.04, 0.04];
-const SKIN: Vec3 = [0.63, 0.27, 0.29];
+/** Legs and feet: bright orange-red, as on real pigeons. */
+const SKIN: Vec3 = [0.82, 0.26, 0.2];
 const BEAK_AND_CLAWS: Vec3 = [0.2, 0.22, 0.23];
 const CERE: Vec3 = [0.76, 0.78, 0.73];
 const RECESSIVE_RED: Vec3 = [0.61, 0.27, 0.18];
@@ -65,6 +66,22 @@ const BLACK: Vec3 = [0, 0, 0];
 const DILUTE_TINT: Vec3 = [0.92, 0.83, 0.67];
 const DILUTE_STRENGTH = 0.43;
 const WING_SHADE = 0.055;
+/** Model heights (y) above which plumage takes the head color. */
+const HEAD_LINE = 0.315;
+const THROAT_LINE = 0.27;
+/** Points behind this depth (z) are tail. */
+const TAIL_LINE = -0.15;
+/** Body region boundaries used for piebald markings (model units). */
+const NECK_BASE = 0.2;
+const BELLY_LINE = 0.12;
+/** The bib is the front of the neck; the breast is the front of the body. */
+const BIB_FRONT = 0.065;
+const BREAST_FRONT = 0;
+
+/** Piebald white is a warm off-white so it still reads as feathers under the riso shading. */
+const PIEBALD_WHITE: Vec3 = [0.95, 0.94, 0.9];
+/** Dark "bull" iris of recessive white birds. */
+const BULL_EYE: Vec3 = [0.18, 0.1, 0.07];
 
 /** Hermite interpolation: 0 below `edge0`, 1 above `edge1`, smooth in between. */
 function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -141,10 +158,12 @@ function plumageColor(phenotype: Phenotype, material: MaterialId, point: Vec3): 
   if (phenotype.red) return RECESSIVE_RED;
   if (phenotype.spread) return palette.spread;
 
-  if (material === Material.Head || y > 0.315) return palette.head;
+  if (material === Material.Head || y > HEAD_LINE) return palette.head;
+  // The throat under the beak uses the "Bright" material and sits just below the head line.
+  if (material === Material.Bright && y > THROAT_LINE) return palette.head;
   if (material === Material.NeckGreen || material === Material.NeckPink)
     return neckColor(palette, y);
-  if (z < -0.15) return material === Material.Black ? palette.tail : palette.body;
+  if (z < TAIL_LINE) return material === Material.Black ? palette.tail : palette.body;
   if (isWing(point, material)) {
     return mix(palette.body, palette.mark, wingPatternAmount(point, phenotype.pattern));
   }
@@ -152,9 +171,30 @@ function plumageColor(phenotype: Phenotype, material: MaterialId, point: Vec3): 
   return palette.body;
 }
 
+/**
+ * Which body region a surface point belongs to, for piebald white markings.
+ * Checked from most to least specific; every point gets exactly one region.
+ */
+export function bodyRegion(point: Vec3, material: MaterialId): BodyRegion {
+  const [, y, z] = point;
+  if (material === Material.Head || y > HEAD_LINE) return 'head';
+  if (material === Material.Bright && y > THROAT_LINE) return 'head';
+  if (z < TAIL_LINE) return 'tail';
+  // Outside the tail, the "Black" material is the long flight feathers at the wing tips.
+  if (material === Material.Black) return 'flights';
+  if (isWing(point, material)) return 'wingShield';
+  if (y > NECK_BASE) return z > BIB_FRONT ? 'bib' : 'neck';
+  if (y < BELLY_LINE) return 'belly';
+  return z > BREAST_FRONT ? 'breast' : 'back';
+}
+
 export function pigment(phenotype: Phenotype, material: MaterialId, point: Vec3): Vec3 {
+  if (material === Material.EyeOrange && phenotype.bullEyes) return BULL_EYE;
   const fixed = fixedColor(point, material);
   if (fixed) return fixed;
+
+  // White has no pigment, so dilute and wing shading don't apply to it.
+  if (phenotype.whiteRegions.includes(bodyRegion(point, material))) return PIEBALD_WHITE;
 
   let color = plumageColor(phenotype, material, point);
   if (isWing(point, material)) color = mix(color, BLACK, WING_SHADE);

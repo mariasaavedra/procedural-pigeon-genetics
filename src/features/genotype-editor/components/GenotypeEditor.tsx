@@ -34,6 +34,10 @@ export function GenotypeEditor({ value, onChange }: GenotypeEditorProps) {
         <GeneRow key={gene} gene={gene} genotype={value} onChange={onChange} />
       ))}
       <Note>Hidden alleles are retained, even when masked by another gene.</Note>
+      <Note>
+        Piebald alleles follow Maclary et al. 2023 (EDNRB2). Recessive white needs two copies; other
+        piebald alleles are treated as dominant and combine — an app assumption.
+      </Note>
     </section>
   );
 }

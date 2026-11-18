@@ -11,6 +11,7 @@ import type {
   Genotype,
   Pair,
   Pattern,
+  PiebaldAllele,
   Sex,
   SexLinkedGene,
   ZChromosome,
@@ -23,6 +24,7 @@ export const AUTOSOMAL_GENES: readonly AutosomalGene[] = [
   'crest',
   'slipper',
   'grouse',
+  'piebald',
 ];
 
 /** Display names for each allele, indexed by allele value. */
@@ -35,6 +37,7 @@ export const ALLELES = {
   crest: ['No crest', 'Crest'],
   slipper: ['No slipper', 'Slipper'],
   grouse: ['No grouse', 'Grouse'],
+  piebald: ['None', 'Bib', 'Helmet', 'Whiteneck', 'Baldhead', 'Recessive white'],
 } as const;
 
 export const GENE_LABELS: Record<Gene, string> = {
@@ -46,6 +49,7 @@ export const GENE_LABELS: Record<Gene, string> = {
   crest: 'Crest',
   slipper: 'Slipper',
   grouse: 'Grouse',
+  piebald: 'Piebald (EDNRB2)',
 };
 
 export function isSexLinked(gene: Gene): gene is SexLinkedGene {
@@ -74,6 +78,7 @@ export function wildType(sex: Sex = 'ZZ'): Genotype {
     crest: [0, 0],
     slipper: [0, 0],
     grouse: [0, 0],
+    piebald: [0, 0],
   };
   return withSexChromosomes(autosomal, sex, z, { ...z });
 }
@@ -120,6 +125,9 @@ export function changeAllele(
   if (isSexLinked(gene)) return changeSexLinkedAllele(genotype, gene, index, value);
   if (gene === 'pattern') {
     return { ...genotype, pattern: replaceAt(genotype.pattern, index, value as Pattern) };
+  }
+  if (gene === 'piebald') {
+    return { ...genotype, piebald: replaceAt(genotype.piebald, index, value as PiebaldAllele) };
   }
   return { ...genotype, [gene]: replaceAt(genotype[gene], index, value as Binary) };
 }

@@ -15,7 +15,7 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 export interface GenotypeExport {
-  version: 1;
+  version: 2;
   /** The seed that reproduces this genotype, or null if it was edited or bred. */
   seed: number | null;
   genotype: Genotype;
@@ -23,7 +23,7 @@ export interface GenotypeExport {
 }
 
 export function downloadGenotype(data: Omit<GenotypeExport, 'version'>) {
-  const payload: GenotypeExport = { version: 1, ...data };
+  const payload: GenotypeExport = { version: 2, ...data };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   downloadBlob(blob, 'pigeon-genotype.json');
 }
