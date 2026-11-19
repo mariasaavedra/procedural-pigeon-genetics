@@ -40,15 +40,20 @@ const BLUE: Palette = {
   spread: [0.23, 0.26, 0.3],
 };
 
-/** Matched to a reference photo: taupe head, maroon neck, warm tan shield with rust markings. */
+/**
+ * Matched to a photo of a red pigeon (New York): a dusty mauve-brown head close to the neck,
+ * a mauve-violet lower neck, a terracotta shield with darker feather edges, and a cool pale
+ * grey tail. Hues and proportions come from sampled pixels; saturation is raised slightly
+ * because the photo was sun-washed.
+ */
 const ASH_RED: Palette = {
-  body: [0.82, 0.62, 0.45],
-  head: [0.72, 0.6, 0.55],
-  mark: [0.62, 0.36, 0.22],
-  tail: [0.83, 0.8, 0.75],
-  neckLower: [0.52, 0.27, 0.22],
-  neckUpper: [0.6, 0.34, 0.24],
-  spread: [0.7, 0.45, 0.32],
+  body: [0.68, 0.46, 0.42],
+  head: [0.5, 0.36, 0.38],
+  mark: [0.56, 0.36, 0.34],
+  tail: [0.8, 0.8, 0.84],
+  neckLower: [0.56, 0.36, 0.5],
+  neckUpper: [0.52, 0.36, 0.4],
+  spread: [0.62, 0.42, 0.38],
 };
 
 /** Indexed by major color allele: 0 = brown, 1 = blue, 2 = ash-red. */
