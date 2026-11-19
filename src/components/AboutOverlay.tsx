@@ -44,7 +44,16 @@ export function AboutOverlay() {
                 height={900}
                 alt="A reddish-brown pigeon with a mauve neck, white belly and pale tail standing on a ledge"
               />
-              <figcaption>Fig. 1 — Not the pigeon from the 1st morning</figcaption>
+              <figcaption>
+                Fig. 1 — Not the pigeon from the 1st morning. Photo:{' '}
+                <a
+                  href="https://www.reddit.com/r/pigeon/comments/1on422c/has_anyone_ever_seen_a_pigeon_this_color_before/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  r/pigeon on Reddit
+                </a>
+              </figcaption>
             </figure>
             <figure>
               <img

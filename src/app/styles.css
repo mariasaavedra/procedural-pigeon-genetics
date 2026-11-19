@@ -22,7 +22,7 @@
   /*
    * Iridescence: the green-to-magenta sheen of a pigeon's neck, passing through
    * violet (the visible edge of the UV light birds can see). Used sparingly as an
-   * accent: primary actions, active toggles, the wordmark and the header rule.
+   * accent: primary actions, active toggles and the header rule.
    */
   --iridescent: #000;
   --iridescent-soft: #000;
@@ -138,6 +138,7 @@
   }
 
   .header-actions {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -145,20 +146,6 @@
 
   .header-tagline {
     margin-right: 4px;
-  }
-
-  .wordmark {
-    font-size: 22px;
-    font-weight: 500;
-    letter-spacing: -0.04em;
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .wordmark span {
-    background: var(--iridescent);
-    background-clip: text;
-    color: transparent;
   }
 
   main {
@@ -225,7 +212,6 @@
 
   /* Mobile only: the side panel (with its Random button) sits far below the viewer. */
   .stage .stage-shuffle {
-    display: none;
     position: absolute;
     top: 10px;
     right: 14px;
@@ -286,8 +272,7 @@
   }
 
   /* Mobile-only pieces. */
-  .panel-handle,
-  .references-button {
+  .panel-handle {
     display: none;
   }
 
@@ -663,10 +648,6 @@
       height: max(360px, 52dvh);
     }
 
-    .stage .stage-shuffle {
-      display: inline-flex;
-    }
-
     .stage-hint {
       display: none;
     }
@@ -766,10 +747,6 @@
     /* The References button replaces the tagline in the header; its content opens in a modal. */
     .header-tagline {
       display: none;
-    }
-
-    .references-button {
-      display: inline-flex;
     }
 
     .parents {

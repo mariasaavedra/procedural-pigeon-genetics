@@ -11,7 +11,7 @@ export function ReferencesDialog() {
     <InfoDialog
       label="References"
       title="References and credits"
-      buttonClassName="references-button"
+      buttonClassName="references-button hidden max-[760px]:inline-flex"
     >
       <References />
       <p className="note">

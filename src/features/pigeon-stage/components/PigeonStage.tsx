@@ -38,7 +38,12 @@ export function PigeonStage({ phenotype, subtitle, onShuffle }: PigeonStageProps
         <span>COLLECTIBLE SPECIMEN</span>
         <span className="stage-hint">DRAG TO ROTATE</span>
       </div>
-      <Button variant="dark" size="sm" className="stage-shuffle" onClick={onShuffle}>
+      <Button
+        variant="dark"
+        size="sm"
+        className="stage-shuffle hidden max-[760px]:inline-flex"
+        onClick={onShuffle}
+      >
         Shuffle ↻
       </Button>
       <canvas ref={canvasRef} aria-label="Interactive 3D pigeon" tabIndex={0} {...handlers} />
