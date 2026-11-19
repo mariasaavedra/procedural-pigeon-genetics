@@ -57,7 +57,7 @@ export function GenotypeEditor({ value, onChange }: GenotypeEditorProps) {
           Eyes: orange is dominant to pearl. Bull eyes, which come with recessive white, hide
           both, and albino hides everything. The app treats albino as recessive, an assumption.
         </Note>
-        <Note>Sources for each gene are listed under References below the viewer.</Note>
+        <Note>Sources for each gene are listed under References.</Note>
       </details>
     </section>
   );

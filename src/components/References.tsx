@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 interface Reference {
   citation: string;
   url: string;
@@ -45,10 +47,14 @@ const REFERENCES: readonly Reference[] = [
 ];
 
 /** The sources for the editor's gene decisions, shown under the 3D viewer. */
-export function References() {
+export function References({ className }: { className?: string }) {
+  const headingId = useId();
   return (
-    <section aria-labelledby="references-heading" className="references-section">
-      <h2 id="references-heading" className="references-heading">
+    <section
+      aria-labelledby={headingId}
+      className={`references-section${className ? ` ${className}` : ''}`}
+    >
+      <h2 id={headingId} className="references-heading">
         References
       </h2>
       <ol className="references">

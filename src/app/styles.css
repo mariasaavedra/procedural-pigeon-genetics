@@ -131,10 +131,20 @@
     gap: 12px;
   }
 
-  header > span {
+  .header-tagline {
     color: var(--app-muted);
     font-size: var(--font-size-small);
     text-align: right;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-tagline {
+    margin-right: 4px;
   }
 
   .wordmark {
@@ -274,6 +284,182 @@
     background: transparent;
     color: var(--app-text);
   }
+
+  /* Mobile-only pieces. */
+  .panel-handle,
+  .references-button {
+    display: none;
+  }
+
+  .info-dialog {
+    width: min(92vw, 520px);
+    max-height: 80dvh;
+    margin: auto;
+    padding: 16px;
+    overflow-y: auto;
+    border: 1px solid var(--app-text);
+    background: var(--app-background);
+    color: var(--app-text);
+  }
+
+  .info-dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  .info-dialog .references-section {
+    margin-top: 0;
+  }
+
+  .info-dialog > button {
+    margin-top: 14px;
+  }
+
+
+  /* ---------- About overlay ---------- */
+
+  .about-overlay {
+    width: 80vw;
+    max-width: none;
+    height: 80dvh;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--app-text);
+    overflow-y: auto;
+    background: var(--app-background);
+    color: var(--app-text);
+  }
+
+  .about-overlay::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  /* Zero-height bar that keeps the X in the top-right corner while the text scrolls.
+     A plain flex wrapper, because auto margins don't right-align the inline-flex button. */
+  .about-close-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    height: 0;
+    padding: 12px 12px 0;
+  }
+
+
+  /* Editorial layout: one reading column, a display headline, mono labels, a drop cap,
+     a pull quote and captioned figures. */
+  .about {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 64px 24px 72px;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  .about-head {
+    margin-bottom: 36px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--app-text);
+  }
+
+  .about-kicker {
+    margin: 0 0 20px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--app-muted);
+  }
+
+  .about h2 {
+    margin: 0;
+    font-size: clamp(30px, 6vw, 46px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .about p {
+    margin: 0 0 1.15em;
+    text-wrap: pretty;
+  }
+
+  .about .lede::first-letter {
+    float: left;
+    margin: 0.08em 0.1em 0 0;
+    font-size: 4.4em;
+    font-weight: 500;
+    line-height: 0.78;
+    letter-spacing: -0.04em;
+  }
+
+  .about a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .about-break {
+    width: 48px;
+    margin: 2em 0;
+    border: 0;
+    border-top: 3px solid var(--app-text);
+  }
+
+  .pull-quote {
+    margin: 1.6em 0;
+    padding: 0.5em 0;
+    border-block: 1px solid var(--app-text);
+    font-size: clamp(22px, 4.4vw, 30px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+
+  .about figcaption {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--app-text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--app-muted);
+  }
+
+  /* An end mark, like a magazine's. */
+  .about > p:last-child::after {
+    content: ' ■';
+    font-size: 0.7em;
+  }
+
+  /* Two photos side by side at the same size: the real bird and the app's version of it. */
+  .figure-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 1.8em 0;
+  }
+
+  .about figure {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .about img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--app-stage);
+  }
+
 
   .generate {
     padding-bottom: 14px;
@@ -474,7 +660,7 @@
     }
 
     .stage canvas {
-      height: 360px;
+      height: max(360px, 52dvh);
     }
 
     .stage .stage-shuffle {
@@ -489,9 +675,101 @@
       font-size: 23px;
     }
 
-    .panel,
     .breeding {
       margin-top: 24px;
+    }
+
+    .desktop-only,
+    .site-footer {
+      display: none;
+    }
+
+    /* Genetic editor drawer: a non-modal bottom sheet so the viewer stays visible and live. */
+    main {
+      padding-bottom: 80px;
+    }
+
+    .panel {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 20;
+      height: 42dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--app-background);
+      transition: transform 0.25s ease;
+      transform: translateY(calc(100% - var(--handle-height)));
+      --handle-height: 56px;
+    }
+
+    .panel[data-open='true'] {
+      transform: translateY(0);
+    }
+
+    .panel-handle {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      height: var(--handle-height);
+      padding: 0 16px;
+      background: var(--app-text);
+      color: white;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .panel-handle[aria-expanded='true'] {
+      background: #000;
+    }
+
+    .panel-handle-icon {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      transition: transform 0.25s ease;
+    }
+
+    .panel[data-open='true'] .panel-handle-icon {
+      transform: rotate(180deg);
+    }
+
+    .panel-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 16px 24px;
+    }
+
+    /* Keep the collapsed drawer's contents out of the tab order. */
+    .panel[data-open='false'] .panel-body {
+      visibility: hidden;
+    }
+
+    /* The About overlay fills the screen on phones. */
+    .about-overlay {
+      width: 100vw;
+      height: 100dvh;
+      border: 0;
+    }
+
+    /* Make room above the drawer so the bird and its controls stay in view. */
+    main:has(.panel[data-open='true']) .stage canvas {
+      height: 34dvh;
+    }
+
+    /* The References button replaces the tagline in the header; its content opens in a modal. */
+    .header-tagline {
+      display: none;
+    }
+
+    .references-button {
+      display: inline-flex;
     }
 
     .parents {
