@@ -2,6 +2,8 @@
 
 A client-side React + TypeScript pigeon generator based on the University of Utah's Pigeon Breeding: Genetics at Work curriculum and the supplied Studio Ochi model.
 
+
+
 ## Run locally
 
 Requires Node.js 22+ and npm. From this directory:
