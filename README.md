@@ -80,4 +80,4 @@ The pure TypeScript genetics/rendering modules passed standalone strict compilat
 
 ## Attribution
 
-Pigeon model and original textures: Studio Ochi, supplied by the user. The upload did not include a license; verify redistribution/commercial rights before publishing. Genetics reference: Genetic Science Learning Center, University of Utah. No license is asserted for the supplied assets.
+Pigeon model and original textures: Studio Ochi, supplied by the user. 
