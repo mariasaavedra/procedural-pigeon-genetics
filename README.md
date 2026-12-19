@@ -80,4 +80,4 @@ The pure TypeScript genetics/rendering modules passed standalone strict compilat
 
 ## Attribution
 
-Pigeon model and original textures: Studio Ochi, supplied by the user. 
+Pigeon model and original textures: Studio Ochi.
